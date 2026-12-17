@@ -1,0 +1,55 @@
+.alternativas-course-heading { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.alternativas-course-code { margin-bottom: 7px !important; color: var(--fcc-secundario); font-size: 11px; letter-spacing: 0.3px; }
+.docente-page .alternativas-course-heading h3 { margin: 0; overflow-wrap: anywhere; }
+.alternativas-count { padding: 5px 10px; border-radius: 5px; background: #f2edef; color: #6b001f; font-size: 11px; font-weight: 500; }
+.alternativas-description { color: var(--fcc-secundario); font-size: 13px; line-height: 1.7; }
+.alternativas-empty { margin: 24px 0; padding: 20px; border: 1px dashed #d5ced3; border-radius: 6px; background: #faf9fa; font-size: 14px; }
+.alternativas-empty strong { font-weight: 500; }
+.alternativas-empty p { margin-top: 8px; color: var(--fcc-secundario); font-size: 13px; }
+.alternativas-load-state { margin-top: 24px; color: var(--fcc-secundario); font-size: 13px; }
+.alternativas-load-state button { margin-top: 16px; }
+.alternativas-saved-list { display: grid; gap: 18px; margin: 24px 0; }
+.alternativas-saved-option { padding: 18px 20px; border: 1px solid var(--fcc-borde); border-radius: 6px; }
+.alternativas-editing { border-color: #b77f06; background: #fffcf5; }
+.alternativas-option-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.docente-page .alternativas-option-heading h4 { margin: 0; font-size: 15px; }
+.alternativas-option-heading h4 span { color: var(--fcc-secundario); font-size: 12px; font-weight: 400; }
+.docente-page .alternativas-option-heading button { min-height: 40px; padding: 8px 12px; font-size: 12px; }
+.alternativas-table { width: 100%; margin-top: 16px; border-collapse: collapse; font-size: 13px; text-align: left; }
+.alternativas-table th, .alternativas-table td { padding: 11px 8px; border-bottom: 1px solid #eeecef; }
+.alternativas-table thead th { color: var(--fcc-secundario); font-size: 11px; font-weight: 500; }
+.alternativas-table tbody th { font-weight: 500; }
+.alternativas-table td { font-variant-numeric: tabular-nums; }
+.alternativas-saved-label { margin-top: 12px !important; color: #285c3c; font-size: 11px; }
+.alternativas-editor { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--fcc-borde); }
+.docente-page .alternativas-editor > h4 { margin: 0 0 10px; font-size: 18px; }
+.alternativas-editor > h4:focus { outline: none; }
+.docente-page .alternativas-editor form { margin-top: 20px; }
+.docente-page .alternativas-editor .alternativas-block { margin: 0 0 18px; padding: 18px; border: 1px solid var(--fcc-borde); border-radius: 6px; background: #fcfbfc; }
+.docente-page .alternativas-block legend { padding: 0 6px; color: #6b001f; font-size: 13px; }
+.alternativas-block-grid { display: grid; grid-template-columns: minmax(130px, 1.2fr) repeat(2, minmax(0, 1fr)); gap: 16px; }
+.docente-page .alternativas-editor .alternativas-remove { display: block; margin: 12px 0 0; padding: 8px 12px; font-size: 12px; }
+.docente-page .alternativas-editor .alternativas-add { margin: 0; }
+.alternativas-editor-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.docente-page .alternativas-editor-actions button { margin: 0 !important; }
+.alternativas-field-error { margin-top: 8px !important; color: #9a1736; font-size: 12px; line-height: 1.6; }
+.docente-page .alternativas-course [aria-invalid='true'] { border-color: #a71e3e; background: #fffafb; }
+.docente-page .alternativas-success:not(:empty) { margin-top: 20px; padding: 14px 16px; border: 1px solid #d1e2d5; border-radius: 5px; background: #edf5ef; color: #285c3c; font-size: 13px; }
+.alternativas-submit-error { margin-top: 20px; padding: 14px 16px; border: 1px solid #e8bec8; border-radius: 5px; background: #fdf4f6; color: #6b001f; font-size: 13px; }
+.alternativas-submit-error strong { font-weight: 600; }
+.alternativas-submit-error p { margin-top: 6px; }
+
+@media (max-width: 1100px) {
+  .alternativas-block-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .alternativas-block-grid > div:first-child { grid-column: 1 / -1; }
+}
+
+@media (max-width: 540px) {
+  .alternativas-course-heading { flex-direction: column; }
+  .alternativas-saved-option { padding: 16px 12px; }
+  .alternativas-block-grid { grid-template-columns: minmax(0, 1fr); }
+  .docente-page .alternativas-editor .alternativas-block { padding: 16px 12px; }
+  .alternativas-table th, .alternativas-table td { padding: 10px 5px; }
+  .alternativas-editor-actions { flex-direction: column; }
+  .alternativas-editor-actions button { width: 100%; }
+}

@@ -17,6 +17,10 @@ Including another URLconf
 from django.contrib import admin
 from django.http import JsonResponse
 from django.urls import path
+from disponibilidad.gestion_preparacion import (
+    referencias_preparacion, crear_recopilacion, preparar_convocados,
+    cambiar_convocado, registrar_asignatura,
+)
 
 
 from disponibilidad.views import borrador_ficha, sesion, listar_asignaturas, cursos_borrador,carga_no_lectiva, envio_ficha, nueva_revision, seguimiento_recopilacion, cambiar_estado_recopilacion, exportar_disponibilidad 
@@ -30,6 +34,12 @@ from disponibilidad.views import (
     cursos_borrador,
     listar_asignaturas,
     opciones_curso,
+    revision_ficha,
+    ficha_recibida,
+    ficha_recibida_gestion,
+    historial_recopilacion,
+    horario_tentativo,
+    carga_no_lectiva_f03,
     sesion,
 )
 
@@ -42,12 +52,27 @@ urlpatterns = [
     path("api/estado/", estado_api),
     path("api/disponibilidad/<int:recopilacion_id>/borrador/",borrador_ficha,),
     path("api/sesion/", sesion),
+    path("api/gestion/preparacion/", referencias_preparacion),
+    path("api/gestion/recopilaciones/", crear_recopilacion),
+    path("api/gestion/recopilaciones/<int:recopilacion_id>/convocados/", preparar_convocados),
+    path("api/gestion/recopilaciones/<int:recopilacion_id>/convocados/<int:convocado_id>/", cambiar_convocado),
+    path("api/gestion/recopilaciones/<int:recopilacion_id>/asignaturas/", registrar_asignatura),
     path("api/disponibilidad/<int:recopilacion_id>/asignaturas/",listar_asignaturas,),
     path("api/disponibilidad/<int:recopilacion_id>/cursos/",cursos_borrador,),
+    path("api/disponibilidad/<int:recopilacion_id>/horario-tentativo/", horario_tentativo),
+    path("api/disponibilidad/<int:recopilacion_id>/carga-no-lectiva/f03/", carga_no_lectiva_f03),
     path("api/disponibilidad/<int:recopilacion_id>/cursos/<int:curso_id>/opciones/",
             opciones_curso,),
     path("api/disponibilidad/<int:recopilacion_id>/carga-no-lectiva/",
         carga_no_lectiva,),
+    path(
+        "api/disponibilidad/<int:recopilacion_id>/revision/",
+        revision_ficha,
+    ),
+    path(
+        "api/disponibilidad/<int:recopilacion_id>/recibida/<int:numero>/",
+        ficha_recibida,
+    ),
     path(
         "api/disponibilidad/<int:recopilacion_id>/envio/",
         envio_ficha,
@@ -65,6 +90,14 @@ urlpatterns = [
         seguimiento_recopilacion,
     ),  
       path(
+        "api/gestion/recopilaciones/<int:recopilacion_id>/historial/",
+        historial_recopilacion,
+    ),
+    path(
+        "api/gestion/recopilaciones/<int:recopilacion_id>/convocados/<int:convocado_id>/recibida/<int:numero>/",
+        ficha_recibida_gestion,
+    ),
+    path(
         "api/gestion/recopilaciones/<int:recopilacion_id>/estado/",
         cambiar_estado_recopilacion,
     ),

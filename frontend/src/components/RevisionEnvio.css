@@ -1,0 +1,57 @@
+.revision-intro { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 24px; }
+.revision-intro p, .revision-submit > p { color: var(--fcc-secundario); font-size: 13px; line-height: 1.7; }
+.revision-intro button { flex-shrink: 0; }
+.revision-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+.docente-page .revision-heading :is(h2, h3) { margin: 0; }
+.revision-heading button, .revision-course-heading button, .revision-observation button { flex-shrink: 0; font-size: 12px; }
+.revision-data-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 28px; margin: 0; }
+.revision-data-grid > div { min-width: 0; }
+.revision-data-grid dt { color: var(--fcc-secundario); font-size: 12px; }
+.revision-data-grid dd { margin: 5px 0 0; font-size: 14px; overflow-wrap: anywhere; }
+.revision-data-wide { grid-column: 1 / -1; }
+.revision-observations { border-color: #e8d8af; }
+.revision-observation-list { list-style: none; padding: 0; margin: 0; }
+.revision-observation { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 16px 0; border-bottom: 1px solid var(--fcc-borde); }
+.revision-observation:last-child { border-bottom: 0; padding-bottom: 0; }
+.revision-observation p { font-size: 13px; line-height: 1.7; overflow-wrap: anywhere; }
+.revision-empty { color: var(--fcc-secundario); font-size: 13px; }
+.revision-course-list { padding: 0; margin: 0; list-style: none; }
+.revision-course + .revision-course { padding-top: 24px; margin-top: 24px; border-top: 1px solid var(--fcc-borde); }
+.revision-course-heading { display: flex; justify-content: space-between; align-items: start; gap: 16px; margin-bottom: 16px; }
+.revision-course-heading > div { min-width: 0; }
+.revision-course-code { color: var(--fcc-secundario); font-size: 12px; overflow-wrap: anywhere; }
+.docente-page .revision-course-heading :is(h3, h4) { margin: 6px 0 0; font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; }
+.revision-options { display: grid; gap: 16px; }
+.revision-option { padding: 16px; border: 1px solid var(--fcc-borde); border-radius: 6px; }
+.revision-option :is(h4, h5) { margin: 0 0 12px; color: var(--fcc-guinda); font-size: 13px; font-weight: 600; }
+.revision-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; font-variant-numeric: tabular-nums; }
+.revision-table th, .revision-table td { padding: 10px 8px; border-bottom: 1px solid var(--fcc-borde); }
+.revision-table thead { color: var(--fcc-secundario); background: #f8f6f7; }
+.revision-table th { font-weight: 500; }
+.revision-table tbody tr:last-child > * { border-bottom: 0; }
+.revision-activity-list { margin: 0; padding: 0; list-style: none; }
+.revision-activity-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 20px; padding: 16px 0; border-bottom: 1px solid var(--fcc-borde); }
+.revision-activity-list li:first-child { padding-top: 0; }
+.revision-activity-list li:last-child { padding-bottom: 0; border-bottom: 0; }
+.docente-page .revision-activity-list :is(h3, h4) { margin: 0 0 6px; color: var(--fcc-guinda); font-size: 13px; }
+.revision-activity-list p { font-size: 14px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.revision-hours { font-size: 13px; font-weight: 500; white-space: nowrap; }
+.revision-submit > p + p { margin-top: 12px; }
+.revision-submit > button, .revision-reload { margin-top: 24px; }
+.docente-page .revision-send-error { margin-top: 20px; padding: 14px 16px; border: 1px solid #e8bec8; border-radius: 5px; color: #6b001f; background: #fdf4f6; font-size: 13px; }
+.revision-load button { margin-top: 16px; }
+
+@media (max-width: 1000px) {
+  .revision-intro, .revision-heading, .revision-course-heading, .revision-observation { align-items: flex-start; flex-direction: column; gap: 12px; }
+}
+
+@media (max-width: 540px) {
+  .revision-data-grid { grid-template-columns: minmax(0, 1fr); }
+  .revision-option { padding: 12px; }
+  .revision-table th, .revision-table td { padding: 10px 5px; font-size: 12px; }
+  .revision-activity-list li { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .revision-submit > button { width: 100%; }
+}
+.revision-horario th, .revision-horario td { vertical-align: top; }
+.revision-horario ul { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; list-style: none; }
+.revision-horario li { white-space: nowrap; }

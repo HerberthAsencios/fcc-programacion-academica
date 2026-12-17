@@ -1,15 +1,42 @@
 import { useEffect, useState } from 'react'
+import Login from './components/Login.jsx'
+import SessionGate from './components/SessionGate.jsx'
+import DocenteLayout, { SeccionFicha } from './components/DocenteLayout.jsx'
+import { etapasFicha } from './components/etapasFicha.js'
+import AsignaturasPropuestas from './components/AsignaturasPropuestas.jsx'
+import HorarioTentativo from './components/HorarioTentativo.jsx'
+import CargaNoLectiva from './components/CargaNoLectiva.jsx'
+import RevisionEnvio from './components/RevisionEnvio.jsx'
+import FichaRecibida from './components/FichaRecibida.jsx'
+import HistorialRecopilacion from './components/HistorialRecopilacion.jsx'
+import ResponsableLayout from './components/ResponsableLayout.jsx'
+import ConsultaFichasResponsable from './components/ConsultaFichasResponsable.jsx'
+import PreparacionResponsable from './components/PreparacionResponsable.jsx'
 
 const campos = [
-  { nombre: 'contacto', etiqueta: 'Contacto', limite: 254 },
-  { nombre: 'categoria', etiqueta: 'Categoría', limite: 100 },
-  { nombre: 'dedicacion', etiqueta: 'Dedicación', limite: 100 },
+  { nombre: 'categoria', etiqueta: 'Categoría', limite: 100, grupo: 'Información académica' },
+  {
+    nombre: 'dedicacion',
+    etiqueta: 'Régimen de dedicación',
+    grupo: 'Información académica',
+    opciones: [
+      { valor: 'DE', etiqueta: 'DE · Dedicación exclusiva' },
+      { valor: 'TC', etiqueta: 'TC · Tiempo completo' },
+      { valor: 'TP', etiqueta: 'TP · Tiempo parcial' },
+    ],
+  },
+  { nombre: 'horas_dedicacion', etiqueta: 'Horas de dedicación', tipo: 'number', min: '0', max: '9999', step: '1', grupo: 'Información académica' },
+  { nombre: 'telefono', etiqueta: 'Teléfono', tipo: 'tel', limite: 30, grupo: 'Información de contacto' },
+  { nombre: 'correo', etiqueta: 'Correo electrónico', tipo: 'email', limite: 254, grupo: 'Información de contacto' },
 ]
 
 function datosGenerales(borrador) {
-  return Object.fromEntries(
-    campos.map(({ nombre }) => [nombre, borrador?.[nombre] ?? '']),
-  )
+  return {
+    contacto: borrador?.contacto ?? '',
+    ...Object.fromEntries(
+      campos.map(({ nombre }) => [nombre, borrador?.[nombre] ?? '']),
+    ),
+  }
 }
 
 async function solicitar(ruta, opciones) {
@@ -17,7 +44,10 @@ async function solicitar(ruta, opciones) {
   const datos = await respuesta.json().catch(() => null)
 
   if (!respuesta.ok || datos === null) {
-    throw new Error(datos?.error ?? `Error en la solicitud (${respuesta.status}).`)
+    const error = new Error(datos?.error ?? `Error en la solicitud (${respuesta.status}).`)
+    error.campos = datos?.campos
+    error.cursosConHorario = datos?.cursos_con_horario
+    throw error
   }
 
   return datos
@@ -35,468 +65,274 @@ function enviarJson(ruta, method, csrfToken, datos) {
 }
 const diasSemana = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado']
 
-function nuevoBloque() {
-  return { clave: crypto.randomUUID(), dia: '', inicio: '', fin: '' }
-}
-
-function OpcionesCurso({ convocatoria, curso, csrfToken }) {
-  const [opciones, setOpciones] = useState(null)
-  const [bloques, setBloques] = useState(() => [nuevoBloque()])
-  const [mensaje, setMensaje] = useState('')
-  const [guardando, setGuardando] = useState(false)
-  const [opcionEnEdicion, setOpcionEnEdicion] = useState(null)
-
-  const ruta = `/api/disponibilidad/${convocatoria.id}/cursos/${curso.id}/opciones/`
-  const abierta = convocatoria.estado === 'ABIERTA'
-
-  useEffect(() => {
-    const control = new AbortController()
-
-    solicitar(ruta, { signal: control.signal })
-      .then(({ opciones }) => setOpciones(opciones))
-      .catch((error) => {
-        if (error.name !== 'AbortError') setMensaje(error.message)
-      })
-
-    return () => control.abort()
-  }, [ruta])
-
-  function actualizarBloque(clave, campo, valor) {
-    setBloques((actuales) =>
-      actuales.map((bloque) =>
-        bloque.clave === clave ? { ...bloque, [campo]: valor } : bloque,
-      ),
-    )
-  }
-  function editarOpcion(opcion) {
-    setOpcionEnEdicion(opcion)
-    setBloques(opcion.bloques.map((bloque) => ({
-      ...nuevoBloque(),
-      ...bloque,
-      dia: String(bloque.dia),
-    })))
-    setMensaje('')
-  }
-
-  function cancelarEdicion() {
-    setOpcionEnEdicion(null)
-    setBloques([nuevoBloque()])
-    setMensaje('')
-  }
-
-    async function guardarOpcion(evento) {
-    evento.preventDefault()
-    setGuardando(true)
-    setMensaje('')
-
-    const editando = opcionEnEdicion !== null
-    const destino = editando ? `${ruta}${opcionEnEdicion.id}/` : ruta
-
-    try {
-      const { opcion } = await enviarJson(
-        destino,
-        editando ? 'PUT' : 'POST',
-        csrfToken,
-        {
-          bloques: bloques.map(({ dia, inicio, fin }) => ({
-            dia: Number(dia),
-            inicio,
-            fin,
-          })),
-        },
-      )
-
-      setOpciones((actuales) =>
-        editando
-          ? actuales.map((actual) => actual.id === opcion.id ? opcion : actual)
-          : [...actuales, opcion],
-      )
-      setOpcionEnEdicion(null)
-      setBloques([nuevoBloque()])
-      setMensaje(`Opción ${opcion.numero} ${editando ? 'actualizada' : 'guardada'}.`)
-    } catch (error) {
-      setMensaje(error.message)
-    } finally {
-      setGuardando(false)
-    }
-  }
-
-  if (opciones === null) {
-    return <p role="status">{mensaje || 'Cargando opciones…'}</p>
-  }
-
-  return (
-    <section>
-      <h3>Opciones semanales</h3>
-
-      {opciones.length === 0 && <p>Aún no hay opciones para este curso.</p>}
-
-      {opciones.map((opcion) => (
-        <div key={opcion.id}>
-          <strong>Opción {opcion.numero}</strong>
-                    {abierta && (
-            <button
-              type="button"
-              onClick={() => editarOpcion(opcion)}
-              disabled={guardando || opcionEnEdicion !== null}
-            >
-              Editar opción
-            </button>
-          )}
-          <ul>
-            {opcion.bloques.map(({ dia, inicio, fin }) => (
-              <li key={`${dia}-${inicio}-${fin}`}>
-                {diasSemana[dia - 1]} · {inicio} a {fin}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-
-      {abierta && (
-        <form onSubmit={guardarOpcion}>
-          <fieldset disabled={guardando}>
-            <legend>
-              {opcionEnEdicion ? `Editar opción ${opcionEnEdicion.numero}` : 'Nueva opción semanal'}
-            </legend>
-
-            {bloques.map((bloque, indice) => (
-              <fieldset key={bloque.clave}>
-                <legend>Bloque {indice + 1}</legend>
-                <label>
-                  Día{' '}
-                  <select
-                    required
-                    value={bloque.dia}
-                    onChange={(e) => actualizarBloque(bloque.clave, 'dia', e.target.value)}
-                  >
-                    <option value="">Selecciona un día</option>
-                    {diasSemana.map((dia, posicion) => (
-                      <option key={dia} value={posicion + 1}>{dia}</option>
-                    ))}
-                  </select>
-                </label>{' '}
-                <label>
-                  Inicio{' '}
-                  <input
-                    type="time"
-                    required
-                    value={bloque.inicio}
-                    onChange={(e) => actualizarBloque(bloque.clave, 'inicio', e.target.value)}
-                  />
-                </label>{' '}
-                <label>
-                  Fin{' '}
-                  <input
-                    type="time"
-                    required
-                    value={bloque.fin}
-                    onChange={(e) => actualizarBloque(bloque.clave, 'fin', e.target.value)}
-                  />
-                </label>{' '}
-                {bloques.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={() => setBloques((actuales) =>
-                      actuales.filter(({ clave }) => clave !== bloque.clave),
-                    )}
-                  >
-                    Quitar bloque
-                  </button>
-                )}
-              </fieldset>
-            ))}
-
-            <button type="button" onClick={() => setBloques([...bloques, nuevoBloque()])}>
-              Agregar bloque
-            </button>{' '}
-
-                        {opcionEnEdicion && (
-              <button type="button" onClick={cancelarEdicion}>
-                Cancelar edición
-              </button>
-            )}
-            <button type="submit">{guardando ? 'Guardando…' : 'Guardar opción'}</button>
-          </fieldset>
-        </form>
-      )}
-
-      <p role="status">{mensaje}</p>
-    </section>
-  )
-}
-
-function CursosBorrador({ convocatoria, csrfToken }) {
+function AsignaturasYHorario({ convocatoria, dedicacion, onGuardarSeccion, onCambiosAsignaturas, onCambiosHorario }) {
   const [asignaturas, setAsignaturas] = useState(null)
-  const [cursos, setCursos] = useState([])
-  const [asignaturaId, setAsignaturaId] = useState('')
-  const [prioridad, setPrioridad] = useState('')
-  const [mensaje, setMensaje] = useState('')
-  const [guardando, setGuardando] = useState(false)
-
+  const [{ cursos, version }, setTabla] = useState({ cursos: [], version: null })
+  const [errorCarga, setErrorCarga] = useState('')
+  const [intentoCarga, setIntentoCarga] = useState(0)
   const rutaBase = `/api/disponibilidad/${convocatoria.id}`
-  const abierta = convocatoria.estado === 'ABIERTA'
 
   useEffect(() => {
     const control = new AbortController()
     const opciones = { signal: control.signal }
-
     Promise.all([
       solicitar(`${rutaBase}/asignaturas/`, opciones),
       solicitar(`${rutaBase}/cursos/`, opciones),
     ])
       .then(([catalogo, borrador]) => {
         setAsignaturas(catalogo.asignaturas)
-        setCursos(borrador.cursos)
+        setTabla(borrador)
       })
       .catch((error) => {
-        if (error.name !== 'AbortError') setMensaje(error.message)
+        if (error.name !== 'AbortError') setErrorCarga(error.message)
       })
-
     return () => control.abort()
-  }, [rutaBase])
+  }, [rutaBase, intentoCarga])
 
-  async function agregarCurso(evento) {
-    evento.preventDefault()
-    setGuardando(true)
-    setMensaje('')
-
-    try {
-      const { curso } = await enviarJson(`${rutaBase}/cursos/`, 'POST', csrfToken, {
-        asignatura_id: Number(asignaturaId),
-        prioridad: Number(prioridad),
-      })
-      setCursos((actuales) =>
-        [...actuales, curso].sort((a, b) => a.prioridad - b.prioridad),
-      )
-      setAsignaturaId('')
-      setPrioridad('')
-      setMensaje('Curso agregado al borrador.')
-    } catch (error) {
-      setMensaje(error.message)
-    } finally {
-      setGuardando(false)
-    }
+  async function guardarCursos(propuestas, quitar_con_horario = []) {
+    const tabla = await onGuardarSeccion(`${rutaBase}/cursos/`, 'PUT', {
+      cursos: propuestas, version, quitar_con_horario,
+    })
+    setTabla(tabla)
   }
-
-  if (asignaturas === null) {
-    return <p role="status">{mensaje || 'Cargando cursos…'}</p>
-  }
-
-  const disponibles = asignaturas.filter(
-    ({ id }) => !cursos.some(({ asignatura_id }) => asignatura_id === id),
-  )
 
   return (
-    <section>
-      <h2>Cursos propuestos</h2>
-
-      {cursos.length === 0 ? (
-        <p>Aún no has agregado cursos.</p>
-      ) : (
-        <ul>
-         {cursos.map((curso) => (
-  <li key={curso.id}>
-    <strong>Prioridad {curso.prioridad} · {curso.denominacion_copia}</strong>
-    <OpcionesCurso
-      convocatoria={convocatoria}
-      curso={curso}
-      csrfToken={csrfToken}
-    />
-  </li>
-))}
-        </ul>
-      )}
-
-      {abierta && disponibles.length > 0 && (
-        <form onSubmit={agregarCurso}>
-          <fieldset disabled={guardando}>
-            <p>
-              <label>
-                Asignatura{' '}
-                <select
-                  required
-                  value={asignaturaId}
-                  onChange={(evento) => setAsignaturaId(evento.target.value)}
-                >
-                  <option value="">Selecciona una asignatura</option>
-                  {disponibles.map(({ id, codigo, denominacion }) => (
-                    <option key={id} value={id}>{codigo} · {denominacion}</option>
-                  ))}
-                </select>
-              </label>
-            </p>
-            <p>
-              <label>
-                Prioridad{' '}
-                <input
-                  type="number"
-                  min="1"
-                  step="1"
-                  required
-                  value={prioridad}
-                  onChange={(evento) => setPrioridad(evento.target.value)}
-                />
-              </label>
-            </p>
-            <button type="submit">{guardando ? 'Agregando…' : 'Agregar curso'}</button>
-          </fieldset>
-        </form>
-      )}
-
-      <p role="status">{mensaje}</p>
-    </section>
+    <>
+      <SeccionFicha id="asignaturas">
+        {asignaturas === null ? (
+          <div className="docente-card">
+            <p role={errorCarga ? 'alert' : 'status'}>{errorCarga || 'Cargando el catálogo y las asignaturas guardadas…'}</p>
+            {errorCarga && <button type="button" onClick={() => {
+              setErrorCarga('')
+              setIntentoCarga((actual) => actual + 1)
+            }}>Reintentar carga</button>}
+          </div>
+        ) : (
+          <AsignaturasPropuestas
+            asignaturas={asignaturas}
+            cursos={cursos}
+            dedicacion={dedicacion}
+            abierta={convocatoria.estado === 'ABIERTA'}
+            onGuardar={guardarCursos}
+            onCambios={onCambiosAsignaturas}
+          />
+        )}
+      </SeccionFicha>
+      <SeccionFicha id="horario">
+        <HorarioTentativo
+          convocatoria={convocatoria}
+          dedicacion={dedicacion}
+          turnosPropuestos={asignaturas === null ? null : cursos.map(({ turno }) => turno).filter(Boolean)}
+          onConsultar={solicitar}
+          onGuardar={onGuardarSeccion}
+          onCambios={onCambiosHorario}
+        />
+      </SeccionFicha>
+    </>
   )
 }
-const tiposCarga = {
-  INVESTIGACION: 'Investigación',
-  EXTENSION: 'Extensión',
-  GESTION: 'Gestión',
-}
 
-function CargaNoLectiva({ convocatoria, csrfToken }) {
-  const [actividades, setActividades] = useState(null)
-  const [mensaje, setMensaje] = useState('')
-  const [guardando, setGuardando] = useState(false)
-  const ruta = `/api/disponibilidad/${convocatoria.id}/carga-no-lectiva/`
-  const abierta = convocatoria.estado === 'ABIERTA'
+function RevisionBorrador({
+  convocatoria, revision, seccionesPendientes, ocupado, enviando, mensajeEnvio,
+  onEtapa, onEnviar, onLimpiarMensaje, setRevision,
+}) {
+  const [resumen, setResumen] = useState(null)
+  const [errorCarga, setErrorCarga] = useState('')
+  const [intento, setIntento] = useState(0)
+  const ruta = `/api/disponibilidad/${convocatoria.id}/revision/`
 
   useEffect(() => {
     const control = new AbortController()
-
     solicitar(ruta, { signal: control.signal })
-      .then(({ actividades }) => setActividades(actividades))
-      .catch((error) => {
-        if (error.name !== 'AbortError') setMensaje(error.message)
+      .then((datos) => {
+        if (control.signal.aborted) return
+        setResumen(datos)
+        setRevision((actual) => {
+          if (
+            actual?.numero !== datos.borrador?.numero
+            || !datos.borrador?.actualizada_en
+            || (actual.actualizada_en && actual.actualizada_en >= datos.borrador.actualizada_en)
+          ) return actual
+          return { ...actual, actualizada_en: datos.borrador.actualizada_en }
+        })
       })
-
+      .catch((error) => {
+        if (error.name !== 'AbortError') setErrorCarga(error.message)
+      })
     return () => control.abort()
-  }, [ruta])
-
-  async function agregarActividad(evento) {
-    evento.preventDefault()
-    const formulario = evento.currentTarget
-    const datos = Object.fromEntries(new FormData(formulario))
-    setGuardando(true)
-    setMensaje('')
-
-    try {
-      const { actividad } = await enviarJson(ruta, 'POST', csrfToken, datos)
-      setActividades((actuales) => [...actuales, actividad])
-      formulario.reset()
-      setMensaje('Actividad agregada al borrador.')
-    } catch (error) {
-      setMensaje(error.message)
-    } finally {
-      setGuardando(false)
-    }
-  }
-
-  if (actividades === null) {
-    return <p role="status">{mensaje || 'Cargando carga no lectiva…'}</p>
-  }
+  }, [ruta, intento, setRevision])
 
   return (
-    <section>
-      <h2>Carga no lectiva</h2>
-
-      {actividades.length === 0 ? (
-        <p>Aún no has registrado actividades.</p>
-      ) : (
-        <ul>
-          {actividades.map(({ id, tipo, actividad, horas }) => (
-            <li key={id}>{tiposCarga[tipo]} · {actividad} · {horas} h</li>
-          ))}
-        </ul>
-      )}
-
-      {abierta && (
-        <form onSubmit={agregarActividad}>
-          <fieldset disabled={guardando}>
-            <legend>Nueva actividad</legend>
-
-            <p>
-              <label>
-                Tipo{' '}
-                <select name="tipo" defaultValue="" required>
-                  <option value="">Selecciona un tipo</option>
-                  {Object.entries(tiposCarga).map(([valor, etiqueta]) => (
-                    <option key={valor} value={valor}>{etiqueta}</option>
-                  ))}
-                </select>
-              </label>
-            </p>
-
-            <p>
-              <label>
-                Descripción <textarea name="actividad" required />
-              </label>
-            </p>
-
-            <p>
-              <label>
-                Horas{' '}
-                <input name="horas" type="number" min="0" max="9999.99" step="0.01" required />
-              </label>
-            </p>
-
-            <button type="submit">
-              {guardando ? 'Agregando…' : 'Agregar actividad'}
-            </button>
-          </fieldset>
-        </form>
-      )}
-
-      <p role="status">{mensaje}</p>
-    </section>
+    <RevisionEnvio
+      resumen={resumen}
+      errorCarga={errorCarga}
+      campos={campos}
+      numeroRevision={revision.numero}
+      seccionesPendientes={seccionesPendientes}
+      ocupado={ocupado}
+      enviando={enviando}
+      mensajeEnvio={mensajeEnvio}
+      onEtapa={onEtapa}
+      onEnviar={onEnviar}
+      onActualizar={() => {
+        setResumen(null)
+        setErrorCarga('')
+        onLimpiarMensaje()
+        setIntento((actual) => actual + 1)
+      }}
+    />
   )
 }
 
-function Ficha({ convocatoria, csrfToken }) {
+function ConsultaRecibida({ convocatoria, numero }) {
+  const [ficha, setFicha] = useState(null)
+  const [errorCarga, setErrorCarga] = useState('')
+  const [intento, setIntento] = useState(0)
+  const ruta = `/api/disponibilidad/${convocatoria.id}/recibida/${numero}/`
+
+  useEffect(() => {
+    const control = new AbortController()
+    solicitar(ruta, { signal: control.signal })
+      .then((datos) => {
+        if (!control.signal.aborted) setFicha(datos)
+      })
+      .catch((error) => {
+        if (error.name !== 'AbortError') setErrorCarga(error.message)
+      })
+    return () => control.abort()
+  }, [ruta, intento])
+
+  return (
+    <FichaRecibida
+      ficha={ficha}
+      campos={campos}
+      errorCarga={errorCarga}
+      onReintentar={() => {
+        setErrorCarga('')
+        setIntento((actual) => actual + 1)
+      }}
+    />
+  )
+}
+
+function Ficha({ convocatoria, convocatorias, onRecopilacion, csrfToken, onCerrar, cerrando, mensajeSesion }) {
   const [datos, setDatos] = useState(null)
   const [identidad, setIdentidad] = useState(null)
+  const [docente, setDocente] = useState(null)
   const [enviada, setEnviada] = useState(null)
+  const [verRecibida, setVerRecibida] = useState(() => new URLSearchParams(window.location.search).get('vista') === 'recibida')
   const [mensaje, setMensaje] = useState('')
   const [mensajeEnvio, setMensajeEnvio] = useState('')
   const [guardando, setGuardando] = useState(false)
+  const [guardadosPendientes, setGuardadosPendientes] = useState(0)
+  const [cambiosGuardados, setCambiosGuardados] = useState(0)
+  const [hayCambiosAsignaturas, setHayCambiosAsignaturas] = useState(false)
+  const [hayCambiosHorario, setHayCambiosHorario] = useState(false)
+  const [hayCambiosCarga, setHayCambiosCarga] = useState(false)
   const [enviando, setEnviando] = useState(false)
   const [preparando, setPreparando] = useState(false)
+  const [destino, setDestino] = useState(() => {
+    const paso = new URLSearchParams(window.location.search).get('paso')
+    if (paso === 'alternativas') return { paso: 'horario' }
+    return etapasFicha.some(({ id }) => id === paso) ? { paso } : null
+  })
 
   const rutaBase = `/api/disponibilidad/${convocatoria.id}`
   const rutaBorrador = `${rutaBase}/borrador/`
   const rutaEnvio = `${rutaBase}/envio/`
   const abierta = convocatoria.estado === 'ABIERTA'
+  const ocupado = guardando || guardadosPendientes > 0 || enviando || preparando
+  const viendoRecibida = Boolean(enviada && (!identidad || verRecibida))
+  const formularioVisible = datos !== null && !viendoRecibida
+  const base = datosGenerales(identidad ?? docente)
+  const hayCambiosSinGuardar = (identidad !== null || !enviada) && datos !== null && campos.some(
+    ({ nombre }) => datos[nombre] !== base[nombre],
+  )
+  const seccionesPendientes = [
+    hayCambiosSinGuardar && 'datos', hayCambiosAsignaturas && 'asignaturas', hayCambiosHorario && 'horario',
+    hayCambiosCarga && 'carga',
+  ].filter(Boolean)
+  const aplicaCarga = ['TC', 'DE'].includes(identidad?.dedicacion)
 
   useEffect(() => {
     const control = new AbortController()
     const opciones = { signal: control.signal }
+    const url = new URL(window.location.href)
+    url.searchParams.set('recopilacion', convocatoria.id)
+    window.history.replaceState(window.history.state, '', url)
 
-    Promise.all([
-      solicitar(rutaBorrador, opciones),
-      solicitar(rutaEnvio, opciones),
-    ])
+    Promise.all([solicitar(rutaBorrador, opciones), solicitar(rutaEnvio, opciones)])
       .then(([ficha, envio]) => {
-        setDatos(datosGenerales(ficha.borrador))
+        setDatos(datosGenerales(ficha.borrador ?? ficha.docente))
+        setDocente(ficha.docente)
         setIdentidad(ficha.borrador)
         setEnviada(envio.enviada)
       })
       .catch((error) => {
         if (error.name !== 'AbortError') setMensaje(error.message)
       })
-
     return () => control.abort()
-  }, [rutaBorrador, rutaEnvio])
+  }, [rutaBorrador, rutaEnvio, convocatoria.id])
+
+  useEffect(() => {
+    if (!formularioVisible || !destino) return
+    const titulo = document.getElementById(`ficha-seccion-${destino.paso}`)
+    titulo?.focus({ preventScroll: true })
+    titulo?.scrollIntoView({ block: 'start' })
+  }, [destino, formularioVisible])
+
+  function irASeccion(paso) {
+    const url = new URL(window.location.href)
+    url.searchParams.set('paso', paso)
+    url.searchParams.set('recopilacion', convocatoria.id)
+    url.searchParams.delete('vista')
+    window.history.replaceState(window.history.state, '', url)
+    setDestino({ paso })
+    setVerRecibida(false)
+  }
+
+  function mostrarRecibida() {
+    const url = new URL(window.location.href)
+    url.searchParams.set('vista', 'recibida')
+    window.history.replaceState(window.history.state, '', url)
+    setVerRecibida(true)
+  }
+
+  async function guardarSeccion(ruta, metodo, valores) {
+    setGuardadosPendientes((cantidad) => cantidad + 1)
+    try {
+      const respuesta = await enviarJson(ruta, metodo, csrfToken, valores)
+      setMensajeEnvio('')
+      try {
+        const { borrador } = await solicitar(rutaBorrador)
+        setIdentidad((actual) => actual && borrador?.numero === actual.numero
+          && (!actual.actualizada_en || borrador.actualizada_en > actual.actualizada_en)
+          ? { ...actual, actualizada_en: borrador.actualizada_en, tiene_carga_no_lectiva: borrador.tiene_carga_no_lectiva } : actual)
+      } catch {
+        setCambiosGuardados((cantidad) => cantidad + 1)
+      }
+      return respuesta
+    } finally {
+      setGuardadosPendientes((cantidad) => cantidad - 1)
+    }
+  }
 
   async function guardar(evento) {
     evento.preventDefault()
+    const dejaDeAplicar = aplicaCarga && !['TC', 'DE'].includes(datos.dedicacion)
+    if (dejaDeAplicar && (identidad.tiene_carga_no_lectiva || hayCambiosCarga)) {
+      const aviso = 'La carga no lectiva se ocultará al guardar este régimen. Los datos ya guardados se recuperan al volver a TC o DE.'
+      const pendiente = hayCambiosCarga ? ' Los cambios sin guardar de esa sección se descartarán.' : ''
+      if (!window.confirm(`${aviso}${pendiente} ¿Confirmas el cambio?`)) return
+    }
     setGuardando(true)
     setMensaje('')
     setMensajeEnvio('')
-
     try {
       const { borrador } = await enviarJson(rutaBorrador, 'PUT', csrfToken, datos)
       setDatos(datosGenerales(borrador))
       setIdentidad(borrador)
+      if (dejaDeAplicar) setHayCambiosCarga(false)
       setMensaje(`Borrador guardado. Revisión ${borrador.numero}.`)
     } catch (error) {
       setMensaje(error.message)
@@ -505,36 +341,31 @@ function Ficha({ convocatoria, csrfToken }) {
     }
   }
 
-  async function enviarFicha() {
+  async function enviarFicha(numero) {
     setEnviando(true)
     setMensajeEnvio('')
-
     try {
-      const respuesta = await enviarJson(rutaEnvio, 'POST', csrfToken, {
-        numero: identidad.numero,
-      })
+      const respuesta = await enviarJson(rutaEnvio, 'POST', csrfToken, { numero })
       setEnviada(respuesta.enviada)
       setIdentidad(null)
+      mostrarRecibida()
+      requestAnimationFrame(() => document.getElementById('ficha-recibida')?.focus())
     } catch (error) {
       setMensajeEnvio(error.message)
     } finally {
       setEnviando(false)
     }
   }
-    async function prepararRevision() {
+
+  async function prepararRevision() {
     setPreparando(true)
     setMensajeEnvio('')
-
     try {
-      const { borrador } = await enviarJson(
-        `${rutaBase}/nueva-revision/`,
-        'POST',
-        csrfToken,
-        {},
-      )
+      const { borrador } = await enviarJson(`${rutaBase}/nueva-revision/`, 'POST', csrfToken, {})
       setDatos(datosGenerales(borrador))
       setIdentidad(borrador)
       setMensaje(`Borrador de la revisión ${borrador.numero} listo para editar.`)
+      irASeccion('datos')
     } catch (error) {
       setMensajeEnvio(error.message)
     } finally {
@@ -542,88 +373,157 @@ function Ficha({ convocatoria, csrfToken }) {
     }
   }
 
-  if (datos === null) return <p role="status">{mensaje || 'Cargando ficha…'}</p>
-
-  const hayCambiosSinGuardar = identidad !== null && campos.some(
-    ({ nombre }) => datos[nombre] !== identidad[nombre],
-  )
-
   return (
-    <>
-      {enviada && (
-        <section>
-          <h2>Ficha recibida</h2>
-          <p>
-            Revisión {enviada.numero} ·{' '}
-            {new Date(enviada.enviada_en).toLocaleString('es-PE')}
-          </p>
-                {abierta && !identidad && (
-            <>
-              <button type="button" onClick={prepararRevision} disabled={preparando}>
-                {preparando ? 'Preparando…' : 'Preparar nueva revisión'}
-              </button>
-              <p role="status">{mensajeEnvio}</p>
-            </>
-          )}
-        </section>
-      )}
-
-      {(identidad || !enviada) && (
-        <form onSubmit={guardar}>
-          <h2>Datos generales</h2>
-          {identidad && <p>{identidad.nombres} · {identidad.codigo_docente}</p>}
-          {!abierta && <p>La recopilación no está abierta para edición.</p>}
-
-          <fieldset disabled={!abierta || guardando || enviando}>
-            {campos.map(({ nombre, etiqueta, limite }) => (
-              <p key={nombre}>
-                <label>
-                  {etiqueta}{' '}
-                  <input
-                    value={datos[nombre]}
-                    maxLength={limite}
-                    onChange={(evento) =>
-                      setDatos({ ...datos, [nombre]: evento.target.value })
-                    }
-                  />
-                </label>
-              </p>
-            ))}
-            <button type="submit">
-              {guardando ? 'Guardando…' : 'Guardar borrador'}
-            </button>
-          </fieldset>
-
-          <p role="status">{mensaje}</p>
-        </form>
-      )}
-
-      {identidad && (
+    <DocenteLayout
+      convocatoria={convocatoria}
+      convocatorias={convocatorias}
+      onRecopilacion={onRecopilacion}
+      onSeccion={irASeccion}
+      fichaCargada={datos !== null}
+      mostrarCarga={aplicaCarga}
+      revision={identidad}
+      enviada={enviada}
+      recibidaVisible={viendoRecibida}
+      hayCambios={seccionesPendientes.length > 0}
+      ocupado={ocupado}
+      onCerrar={onCerrar}
+      cerrando={cerrando}
+      mensajeSesion={mensajeSesion}
+    >
+      {datos === null ? (
+        <div className="docente-card" role="status">{mensaje || 'Cargando ficha…'}</div>
+      ) : (
         <>
-          <CursosBorrador convocatoria={convocatoria} csrfToken={csrfToken} />
-          <CargaNoLectiva convocatoria={convocatoria} csrfToken={csrfToken} />
-
-          {abierta && (
-            <section>
-              <h2>Enviar ficha</h2>
-              {hayCambiosSinGuardar && <p>Guarda los cambios de datos generales antes de enviar.</p>}
-              <button
-                type="button"
-                onClick={enviarFicha}
-                disabled={enviando || guardando || hayCambiosSinGuardar}
-              >
-                {enviando ? 'Enviando…' : 'Enviar ficha'}
-              </button>
-              <p role="status">{mensajeEnvio}</p>
+          {enviada && (
+            <section className="docente-receipt" aria-label="Última ficha recibida">
+              <div>
+                <strong id="ficha-recibida" tabIndex={-1}>Ficha recibida · Revisión {enviada.numero}</strong>
+                <p>{new Date(enviada.enviada_en).toLocaleString('es-PE', { timeZone: 'America/Lima' })} (Lima)</p>
+              </div>
+              <div className="docente-receipt-actions">
+                {identidad && (
+                  <button type="button" onClick={viendoRecibida ? () => irASeccion(destino?.paso ?? 'datos') : mostrarRecibida} disabled={ocupado}>
+                    {viendoRecibida ? 'Volver al borrador' : 'Ver ficha recibida'}
+                  </button>
+                )}
+                {abierta && !identidad && (
+                  <button type="button" onClick={prepararRevision} disabled={preparando}>
+                    {preparando ? 'Preparando…' : 'Preparar nueva revisión'}
+                  </button>
+                )}
+              </div>
             </section>
           )}
+          {!identidad && enviada && mensajeEnvio && <p className="docente-notice" role="alert">{mensajeEnvio}</p>}
+          {viendoRecibida && (
+            <ConsultaRecibida key={enviada.numero} convocatoria={convocatoria} numero={enviada.numero} />
+          )}
+
+          <div className="docente-formulario" hidden={viendoRecibida}>
+            {(identidad || !enviada) && (
+              <SeccionFicha id="datos">
+                <form onSubmit={guardar}>
+                  <p className="docente-form-note">Puedes guardar el borrador aunque queden campos por completar.</p>
+                  <fieldset disabled={!abierta || ocupado}>
+                    <div className="docente-card">
+                      <h3>Información académica</h3>
+                      <div className="docente-field-grid">
+                        <label className="docente-field-wide">Apellidos y nombres
+                          <input value={(identidad ?? docente)?.nombres ?? ''} readOnly />
+                        </label>
+                        <label>Código docente
+                          <input value={(identidad ?? docente)?.codigo_docente ?? ''} readOnly />
+                        </label>
+                        {campos.filter(({ grupo }) => grupo === 'Información académica').map(
+                          ({ nombre, etiqueta, limite, tipo, min, max, step, opciones }) => (
+                            <label key={nombre} htmlFor={`docente-${nombre}`}>{etiqueta}
+                              {opciones ? (
+                                <select id={`docente-${nombre}`} value={datos[nombre]} onChange={(evento) => setDatos({ ...datos, [nombre]: evento.target.value })}>
+                                  <option value="">Selecciona un régimen</option>
+                                  {datos[nombre] && !opciones.some(({ valor }) => valor === datos[nombre]) && (
+                                    <option value={datos[nombre]}>{datos[nombre]} (valor registrado)</option>
+                                  )}
+                                  {opciones.map(({ valor, etiqueta }) => <option key={valor} value={valor}>{etiqueta}</option>)}
+                                </select>
+                              ) : (
+                                <input id={`docente-${nombre}`} type={tipo ?? 'text'} value={datos[nombre]} maxLength={limite} min={min} max={max} step={step}
+                                  inputMode={nombre === 'horas_dedicacion' ? 'numeric' : undefined}
+                                  aria-describedby={nombre === 'horas_dedicacion' ? 'docente-horas-enteras' : undefined}
+                                  onChange={(evento) => setDatos({ ...datos, [nombre]: evento.target.value })}
+                                />
+                              )}
+                              {nombre === 'horas_dedicacion' && <span className="docente-field-help" id="docente-horas-enteras">Ingresa las horas en números enteros.</span>}
+                            </label>
+                          ),
+                        )}
+                      </div>
+                      <p className="docente-field-help">DE: dedicación exclusiva · TC: tiempo completo · TP: tiempo parcial.</p>
+                    </div>
+                    <div className="docente-card">
+                      <h3>Información de contacto</h3>
+                      <div className="docente-field-grid">
+                        {campos.filter(({ grupo }) => grupo === 'Información de contacto').map(({ nombre, etiqueta, tipo, limite }) => (
+                          <label key={nombre} htmlFor={`docente-${nombre}`}>{etiqueta}
+                            <input id={`docente-${nombre}`} type={tipo} value={datos[nombre]} maxLength={limite} onChange={(evento) => setDatos({ ...datos, [nombre]: evento.target.value })} />
+                          </label>
+                        ))}
+                      </div>
+                      {datos.contacto && <p className="docente-field-help">Contacto anterior conservado: {datos.contacto}</p>}
+                    </div>
+                    <div className="docente-save-actions">
+                      <button className="docente-primary" type="submit">{guardando ? 'Guardando…' : 'Guardar borrador'}</button>
+                      <p role="status">{mensaje}</p>
+                    </div>
+                  </fieldset>
+                </form>
+              </SeccionFicha>
+            )}
+
+            {identidad && (
+              <>
+                <div className="docente-formulario" inert={enviando}>
+                  <AsignaturasYHorario
+                    key={identidad.numero}
+                    convocatoria={convocatoria}
+                    dedicacion={identidad.dedicacion}
+                    onGuardarSeccion={guardarSeccion}
+                    onCambiosAsignaturas={setHayCambiosAsignaturas}
+                    onCambiosHorario={setHayCambiosHorario}
+                  />
+                  {aplicaCarga && <SeccionFicha id="carga">
+                    <CargaNoLectiva key={identidad.numero} convocatoria={convocatoria} onConsultar={solicitar} onGuardar={guardarSeccion} onCambios={setHayCambiosCarga} />
+                  </SeccionFicha>}
+                  {abierta && !aplicaCarga && identidad.dedicacion !== 'TP' && (
+                    <div className="docente-notice docente-carga-aviso">
+                      <p>Para ver la carga no lectiva, selecciona Tiempo completo (TC) o Dedicación exclusiva (DE) y guarda el borrador.</p>
+                      <button type="button" onClick={() => irASeccion('datos')} disabled={ocupado}>Ir a Datos del docente</button>
+                    </div>
+                  )}
+                </div>
+                <SeccionFicha id="revision">
+                  <RevisionBorrador
+                    key={`${identidad.numero}-${identidad.actualizada_en}-${cambiosGuardados}`}
+                    convocatoria={convocatoria}
+                    revision={identidad}
+                    seccionesPendientes={seccionesPendientes}
+                    ocupado={ocupado}
+                    enviando={enviando}
+                    mensajeEnvio={mensajeEnvio}
+                    onEtapa={irASeccion}
+                    onEnviar={enviarFicha}
+                    onLimpiarMensaje={() => setMensajeEnvio('')}
+                    setRevision={setIdentidad}
+                  />
+                </SeccionFicha>
+              </>
+            )}
+            {!identidad && !enviada && abierta && (
+              <p className="docente-notice">Guarda tus datos para habilitar las demás secciones de la ficha.</p>
+            )}
+          </div>
         </>
       )}
-
-      {!identidad && !enviada && (
-        <p>Guarda los datos generales para agregar cursos y actividades.</p>
-      )}
-    </>
+    </DocenteLayout>
   )
 }
 
@@ -998,7 +898,7 @@ function GeneracionHorario({ conjuntos, csrfToken, ultimaEjecucionId, recopilaci
   )
 }
 
-function SeguimientoGestion({ recopilaciones, puedeCambiarEstado, csrfToken }) {
+function SeguimientoGestion({ recopilaciones, puedeCambiarEstado, csrfToken, onCerrar, cerrando, mensajeSesion, onCrearRecopilacion }) {
   const [seleccion, setSeleccion] = useState(
     () => sessionStorage.getItem('fcc.recopilacionSeguimiento') ?? '',
   )
@@ -1010,6 +910,11 @@ function SeguimientoGestion({ recopilaciones, puedeCambiarEstado, csrfToken }) {
   const [cambiando, setCambiando] = useState(false)
   const [motivo, setMotivo] = useState('')
   const [mensajeEstado, setMensajeEstado] = useState('')
+  const [historial, setHistorial] = useState(null)
+  const [errorHistorial, setErrorHistorial] = useState('')
+  const [intentoSeguimiento, setIntentoSeguimiento] = useState(0)
+  const [vista, setVista] = useState(() => recopilaciones.length === 0 ? 'preparacion' : 'seguimiento')
+  const [preparando, setPreparando] = useState(false)
 
   useEffect(() => {
     if (!recopilacionId) return
@@ -1024,44 +929,44 @@ function SeguimientoGestion({ recopilaciones, puedeCambiarEstado, csrfToken }) {
         if (error.name !== 'AbortError') setMensaje(error.message)
       })
 
-   const accionActual = {
-    PREPARACION: { codigo: 'ABRIR', texto: 'Abrir recopilación' },
-    ABIERTA: { codigo: 'CERRAR', texto: 'Cerrar recopilación' },
-    CERRADA: { codigo: 'REABRIR', texto: 'Reabrir recopilación' },
-   }[datos?.estado]
+    solicitar(`/api/gestion/recopilaciones/${recopilacionId}/historial/`, {
+      signal: control.signal,
+      cache: 'no-store',
+    })
+      .then(({ eventos }) => setHistorial(eventos))
+      .catch((error) => {
+        if (error.name !== 'AbortError') setErrorHistorial(error.message)
+      })
 
-   async function cambiarEstado(evento) {
-    evento.preventDefault()
-    setCambiando(true)
-    setMensajeEstado('')
-
-    try {
-      const respuesta = await enviarJson(
-        `/api/gestion/recopilaciones/${recopilacionId}/estado/`,
-        'POST',
-        csrfToken,
-        { accion: accionActual.codigo, motivo: motivo.trim() },
-      )
-      setDatos((actuales) => ({ ...actuales, estado: respuesta.estado }))
-      setMotivo('')
-      setMensajeEstado('Estado actualizado.')
-    } catch (error) {
-      setMensajeEstado(error.message)
-    } finally {
-      setCambiando(false)
-    }
-   }
-  
     return () => control.abort()
-  }, [recopilacionId])
+  }, [recopilacionId, intentoSeguimiento])
 
-    function cambiarRecopilacion(evento) {
+  function cambiarRecopilacion(evento) {
+    setVista('seguimiento')
     setDatos(null)
     setMensaje('')
     setMotivo('')
     setMensajeEstado('')
+    setHistorial(null)
+    setErrorHistorial('')
     setSeleccion(evento.target.value)
     sessionStorage.setItem('fcc.recopilacionSeguimiento', evento.target.value)
+  }
+
+  function actualizarSeguimiento() {
+    setDatos(null)
+    setMensaje('')
+    setHistorial(null)
+    setErrorHistorial('')
+    setIntentoSeguimiento((actual) => actual + 1)
+  }
+
+  function incorporarRecopilacion(nueva) {
+    onCrearRecopilacion(nueva)
+    setSeleccion(String(nueva.id))
+    sessionStorage.setItem('fcc.recopilacionSeguimiento', String(nueva.id))
+    actualizarSeguimiento()
+    setVista('preparacion')
   }
 
   const accionActual = {
@@ -1087,6 +992,9 @@ function SeguimientoGestion({ recopilaciones, puedeCambiarEstado, csrfToken }) {
       setDatos((actuales) => ({ ...actuales, estado: respuesta.estado }))
       setMotivo('')
       setMensajeEstado('Estado actualizado.')
+      setHistorial(null)
+      setErrorHistorial('')
+      setIntentoSeguimiento((actual) => actual + 1)
     } catch (error) {
       setMensajeEstado(error.message)
     } finally {
@@ -1094,115 +1002,122 @@ function SeguimientoGestion({ recopilaciones, puedeCambiarEstado, csrfToken }) {
     }
   }
 
-  return (
-    <section>
-      <h2>Seguimiento académico</h2>
+  const vistaActual = vista === 'programacion' && !datos?.puede_generar ? 'seguimiento' : vista
+  const descripcionEstado = {
+    PREPARACION: 'La recopilación está en preparación. Puedes abrirla para recibir fichas docentes.',
+    ABIERTA: 'Los docentes convocados pueden guardar y enviar sus fichas. El cierre bloquea sus modificaciones.',
+    CERRADA: 'La edición docente está cerrada. Las fichas enviadas siguen disponibles para consulta.',
+  }[datos?.estado]
 
-      {recopilaciones.length === 0 ? (
-        <p>Aún no hay recopilaciones registradas.</p>
-      ) : (
+  return (
+    <ResponsableLayout
+      vista={vistaActual}
+      onVista={setVista}
+      puedeProgramar={datos?.puede_generar}
+      periodo={datos?.periodo}
+      onCerrar={onCerrar}
+      cerrando={cerrando}
+      ocupado={cambiando || preparando}
+      mensajeSesion={mensajeSesion}
+      controles={recopilaciones.length > 0 && (
         <>
-          <label>
-            Recopilación{' '}
-            <select value={recopilacionId} onChange={cambiarRecopilacion} disabled={cambiando}>
-              {recopilaciones.map(({ id, periodo }) => (
-                <option key={id} value={id}>{periodo}</option>
-              ))}
+          <label>Recopilación
+            <select value={recopilacionId} onChange={cambiarRecopilacion} disabled={cambiando || preparando}>
+              {recopilaciones.map(({ id, periodo }) => <option key={id} value={id}>{periodo}</option>)}
             </select>
           </label>
+          {datos && <span className={`gestion-badge ${datos.estado === 'ABIERTA' ? 'gestion-badge-open' : ''}`}>{datos.estado}</span>}
+          <button type="button" onClick={actualizarSeguimiento} disabled={cambiando || preparando}>Actualizar seguimiento</button>
+        </>
+      )}
+    >
+      {recopilaciones.length === 0 ? (
+        vista !== 'preparacion' && <p className="gestion-notice">Aún no hay recopilaciones registradas.</p>
+      ) : datos === null ? (
+        <div className={`gestion-notice ${mensaje ? 'gestion-error' : ''}`} role={mensaje ? 'alert' : 'status'}>
+          <p>{mensaje || 'Cargando seguimiento…'}</p>
+          {mensaje && <button type="button" onClick={actualizarSeguimiento}>Reintentar consulta</button>}
+        </div>
+      ) : (
+        <>
+          <dl className="gestion-summary" aria-label="Resumen de recepción">
+            <div><dt>Convocados</dt><dd>{datos.total}</dd></div>
+            <div><dt>Fichas recibidas</dt><dd className="gestion-count-received">{datos.recibidas}</dd></div>
+            <div><dt>Pendientes</dt><dd className="gestion-count-pending">{datos.pendientes}</dd></div>
+          </dl>
 
-          {datos === null ? (
-            <p role="status">{mensaje || 'Cargando seguimiento…'}</p>
-          ) : (
-            <>
-              <p>
-                {datos.total} convocados · {datos.recibidas} recibidas ·{' '}
-                {datos.pendientes} pendientes
-              </p>
-                            <p>Estado de la recopilación: <strong>{datos.estado}</strong></p>
-
+          <div hidden={vistaActual !== 'seguimiento'}>
+            <section className="gestion-card gestion-state-row" aria-labelledby="gestion-estado">
+              <div className="gestion-state-copy">
+                <h2 id="gestion-estado">Estado de la recopilación</h2>
+                <p>{descripcionEstado}</p>
+              </div>
               {puedeCambiarEstado && accionActual && (
-                <form onSubmit={cambiarEstado}>
-                  <fieldset disabled={cambiando}>
+                <form className="gestion-state-form" onSubmit={cambiarEstado}>
+                  <fieldset disabled={cambiando || preparando}>
                     {accionActual.codigo === 'REABRIR' && (
-                      <p>
-                        <label>
-                          Motivo de reapertura{' '}
-                          <textarea
-                            required
-                            value={motivo}
-                            onChange={(evento) => setMotivo(evento.target.value)}
-                          />
-                        </label>
-                      </p>
+                      <label>Motivo de reapertura
+                        <textarea required value={motivo} onChange={(evento) => setMotivo(evento.target.value)} />
+                      </label>
                     )}
-                    <button
-                      type="submit"
-                      disabled={accionActual.codigo === 'REABRIR' && !motivo.trim()}
-                    >
+                    <button className="gestion-primary" type="submit" disabled={accionActual.codigo === 'REABRIR' && !motivo.trim()}>
                       {cambiando ? 'Guardando…' : accionActual.texto}
                     </button>
                   </fieldset>
                   <p role="status">{mensajeEstado}</p>
                 </form>
               )}
+            </section>
 
-              <p>
-                <a href={`/api/gestion/recopilaciones/${recopilacionId}/disponibilidad.csv`}>
-                  Exportar disponibilidad (CSV)
-                </a>
-              </p>
+          </div>
 
-
-              <table>
-                <caption>Estado de las fichas docentes</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Código</th>
-                    <th scope="col">Docente</th>
-                    <th scope="col">Estado</th>
-                    <th scope="col">Revisión enviada</th>
-                    <th scope="col">Fecha de envío</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {datos.docentes.map((docente) => (
-                    <tr key={docente.codigo}>
-                      <td>{docente.codigo}</td>
-                      <td>{docente.nombres}</td>
-                      <td>{docente.estado === 'RECIBIDA' ? 'Recibida' : 'Pendiente'}</td>
-                      <td>{docente.revision_enviada ?? '—'}</td>
-                      <td>
-                        {docente.fecha_envio
-                          ? new Date(docente.fecha_envio).toLocaleString('es-PE')
-                          : '—'}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-                {datos.puede_generar && (
-               <GeneracionHorario
-                  key={recopilacionId}
-                  recopilacionId={recopilacionId}
-                  conjuntos={datos.conjuntos_congelados}
-                  csrfToken={csrfToken}
-                  ultimaEjecucionId={datos.ultima_ejecucion_id}
-                />
-              )}
-            </>
+          <div hidden={vistaActual !== 'historial'}>
+            <HistorialRecopilacion eventos={historial} error={errorHistorial} onActualizar={actualizarSeguimiento} />
+          </div>
+          {datos.puede_generar && (
+            <div className="gestion-card gestion-programacion" hidden={vistaActual !== 'programacion'}>
+              <GeneracionHorario
+                key={recopilacionId}
+                recopilacionId={recopilacionId}
+                conjuntos={datos.conjuntos_congelados}
+                csrfToken={csrfToken}
+                ultimaEjecucionId={datos.ultima_ejecucion_id}
+              />
+            </div>
           )}
         </>
       )}
-    </section>
+      {recopilaciones.length > 0 && (
+        <div hidden={vistaActual !== 'seguimiento'}>
+          <ConsultaFichasResponsable key={recopilacionId} recopilacionId={recopilacionId} datos={datos} campos={campos} onConsultar={solicitar} />
+        </div>
+      )}
+      <div hidden={vistaActual !== 'preparacion'}>
+        <PreparacionResponsable recopilacionId={recopilacionId} puedePreparar={puedeCambiarEstado}
+          ocupado={preparando || cambiando} onOcupado={setPreparando} onConsultar={solicitar}
+          onEnviar={(rutaPreparacion, metodo, datosPreparacion) => enviarJson(rutaPreparacion, metodo, csrfToken, datosPreparacion)}
+          onCrear={incorporarRecopilacion} onActualizar={actualizarSeguimiento} />
+      </div>
+    </ResponsableLayout>
   )
 }
 
 export default function App() {
   const [sesion, setSesion] = useState(null)
-  const [seleccion, setSeleccion] = useState('')
+  const [intentoSesion, setIntentoSesion] = useState(0)
+  const [ruta, setRuta] = useState(() => window.location.pathname)
+  const [seleccion, setSeleccion] = useState(
+    () => new URLSearchParams(window.location.search).get('recopilacion') ?? '',
+  )
   const [mensaje, setMensaje] = useState('')
   const [ingresando, setIngresando] = useState(false)
+  const [cerrandoSesion, setCerrandoSesion] = useState(false)
+
+  useEffect(() => {
+    const actualizarRuta = () => setRuta(window.location.pathname)
+    window.addEventListener('popstate', actualizarRuta)
+    return () => window.removeEventListener('popstate', actualizarRuta)
+  }, [])
 
   useEffect(() => {
     const control = new AbortController()
@@ -1210,11 +1125,20 @@ export default function App() {
     solicitar('/api/sesion/', { signal: control.signal })
       .then(setSesion)
       .catch((error) => {
-        if (error.name !== 'AbortError') setMensaje(error.message)
+        if (error.name !== 'AbortError') setMensaje('No se pudo comprobar la sesión. Revisa tu conexión e inténtalo nuevamente.')
       })
 
     return () => control.abort()
-  }, [])
+  }, [intentoSesion])
+
+  function abrirPortal() {
+    const url = new URL(window.location.href)
+    url.pathname = '/disponibilidad'
+    url.hash = ''
+    window.history.pushState(window.history.state, '', url)
+    setRuta(url.pathname)
+    setMensaje('')
+  }
 
   async function ingresar(evento) {
     evento.preventDefault()
@@ -1228,67 +1152,101 @@ export default function App() {
         clave: formulario.get('clave'),
       })
       setSesion(resultado)
+      abrirPortal()
     } catch (error) {
-      setMensaje(error.message)
+      setMensaje(error instanceof TypeError || error instanceof SyntaxError
+        ? 'No se pudo conectar con el sistema. Inténtalo nuevamente.'
+        : error.message)
     } finally {
       setIngresando(false)
     }
   }
+  async function cerrarSesion() {
+    setCerrandoSesion(true)
+    setMensaje('')
+    try {
+      const resultado = await enviarJson('/api/sesion/', 'DELETE', sesion.csrfToken, {})
+      setSesion(resultado)
+      setSeleccion('')
+      window.history.replaceState(window.history.state, '', '/login')
+      setRuta('/login')
+    } catch {
+      setMensaje('No se pudo cerrar la sesión. Inténtalo nuevamente.')
+    } finally {
+      setCerrandoSesion(false)
+    }
+  }
+
   const puedeGestionar = Array.isArray(sesion?.recopilaciones_gestion)
   const convocatorias = sesion?.convocatorias ?? []
   const convocatoria =
     convocatorias.find(({ id }) => String(id) === seleccion) ?? convocatorias[0]
 
   return (
-    <main>
-      <h1>Disponibilidad docente</h1>
-
-      {!sesion && <p role="status">{mensaje || 'Comprobando sesión…'}</p>}
-
-      {sesion && !sesion.autenticado && (
-        <form onSubmit={ingresar}>
-          <p>
-            <label>Usuario <input name="usuario" autoComplete="username" required /></label>
-          </p>
-          <p>
-            <label>
-              Contraseña{' '}
-              <input name="clave" type="password" autoComplete="current-password" required />
-            </label>
-          </p>
-          <button type="submit" disabled={ingresando}>Ingresar</button>
-          <p role="status">{mensaje}</p>
-        </form>
+    <SessionGate
+      sesion={sesion}
+      ruta={ruta}
+      mensaje={mensaje}
+      login={(
+        <Login
+          sesion={sesion}
+          mensaje={mensaje}
+          ingresando={ingresando}
+          onIngresar={ingresar}
+          onContinuar={abrirPortal}
+          onReintentar={() => {
+            setMensaje('')
+            setIntentoSesion((actual) => actual + 1)
+          }}
+        />
       )}
-
-            {sesion?.autenticado && !convocatoria && !puedeGestionar && (
-        <p>No tienes convocatorias asignadas.</p>
+    >
+    <>
+      {!convocatoria && !puedeGestionar && (
+        <>
+          <h1>Disponibilidad docente</h1>
+          <button type="button" onClick={cerrarSesion} disabled={cerrandoSesion}>
+            {cerrandoSesion ? 'Cerrando sesión…' : 'Cerrar sesión'}
+          </button>
+          {mensaje && <p role="alert">{mensaje}</p>}
+          {!puedeGestionar && <p>No tienes convocatorias asignadas.</p>}
+        </>
       )}
-
       {puedeGestionar && (
         <SeguimientoGestion
           recopilaciones={sesion.recopilaciones_gestion}
           puedeCambiarEstado={sesion.puede_cambiar_estado}
           csrfToken={sesion.csrfToken}
+          onCerrar={cerrarSesion}
+          cerrando={cerrandoSesion}
+          mensajeSesion={mensaje}
+          onCrearRecopilacion={(nueva) => setSesion((actual) => ({
+            ...actual,
+            recopilaciones_gestion: [...actual.recopilaciones_gestion, { id: nueva.id, periodo: nueva.periodo }],
+          }))}
         />
       )}
 
       {convocatoria && (
-        <>
-          <label>
-            Recopilación{' '}
-            <select
-              value={String(convocatoria.id)}
-              onChange={(evento) => setSeleccion(evento.target.value)}
-            >
-              {convocatorias.map(({ id, periodo }) => (
-                <option key={id} value={id}>{periodo}</option>
-              ))}
-            </select>
-          </label>
-          <Ficha key={convocatoria.id} convocatoria={convocatoria} csrfToken={sesion.csrfToken} />
-        </>
+        <Ficha
+          key={convocatoria.id}
+          convocatoria={convocatoria}
+          convocatorias={convocatorias}
+          csrfToken={sesion.csrfToken}
+          onCerrar={cerrarSesion}
+          cerrando={cerrandoSesion}
+          mensajeSesion={mensaje}
+          onRecopilacion={(id) => {
+            const url = new URL(window.location.href)
+            url.searchParams.set('recopilacion', id)
+            url.searchParams.delete('paso')
+            url.searchParams.delete('vista')
+            window.history.replaceState(window.history.state, '', url)
+            setSeleccion(id)
+          }}
+        />
       )}
-    </main>
+    </>
+    </SessionGate>
   )
 }

@@ -1,0 +1,46 @@
+.institutional-header {
+  background: #6b001f;
+  color: white;
+  border-bottom: 4px solid #b77f06;
+}
+
+.institutional-header-inner {
+  max-width: 1440px;
+  min-height: 128px;
+  margin: 0 auto;
+  padding: 24px 48px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.login-page .institutional-header-inner { max-width: 1280px; }
+.institutional-logo { display: block; width: 180px; height: auto; flex-shrink: 0; }
+.institutional-faculty { padding-left: 28px; border-left: 1px solid #ffffff40; }
+.institutional-faculty p { margin: 0; font-size: 18px; font-weight: 700; }
+.institutional-faculty span { display: block; margin-top: 4px; font-size: 14px; color: #f0dfe4; }
+.institutional-actions { margin-left: auto; display: flex; align-items: center; gap: 20px; }
+.institutional-portal-label { font-size: 13px; white-space: nowrap; color: #f0dfe4; }
+
+@media (max-width: 1000px) {
+  .institutional-header-inner { padding: 24px 32px; }
+  .institutional-portal-label { display: none; }
+}
+
+@media (max-width: 760px) {
+  .institutional-header-inner { min-height: 0; padding: 20px 24px; gap: 18px; flex-wrap: wrap; }
+  .institutional-logo { width: 140px; }
+  .institutional-faculty { padding-left: 18px; flex: 1; }
+  .institutional-faculty p { font-size: 14px; }
+  .institutional-faculty span { font-size: 12px; }
+  .institutional-actions:has(button) { width: 100%; justify-content: flex-end; }
+  .institutional-actions:not(:has(button)) { display: none; }
+}
+
+@media (max-width: 420px) {
+  .institutional-header-inner { padding: 18px 20px; gap: 14px; }
+  .institutional-logo { width: 120px; }
+  .institutional-faculty { padding-left: 14px; }
+  .institutional-faculty p { font-size: 12px; line-height: 1.4; }
+  .institutional-faculty span { display: none; }
+}

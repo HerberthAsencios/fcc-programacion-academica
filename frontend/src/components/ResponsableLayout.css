@@ -1,0 +1,197 @@
+#root:has(> .gestion-page) { width: 100%; }
+
+.gestion-page {
+  --gestion-guinda: #6b001f;
+  --gestion-texto: #28272b;
+  --gestion-secundario: #66616a;
+  --gestion-borde: #e2dfe4;
+  --fcc-guinda: var(--gestion-guinda);
+  --fcc-texto: var(--gestion-texto);
+  --fcc-secundario: var(--gestion-secundario);
+  --fcc-borde: var(--gestion-borde);
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  background: #f7f6f4;
+  color: var(--gestion-texto);
+  color-scheme: light;
+  font-family: 'FCC Roboto', Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.gestion-page *, .gestion-page *::before, .gestion-page *::after { box-sizing: border-box; }
+.gestion-page [hidden] { display: none !important; }
+.gestion-page h1, .gestion-page h2, .gestion-page h3, .gestion-page p { margin: 0; }
+.gestion-page :focus-visible { outline: 3px solid #b77f06; outline-offset: 3px; }
+.gestion-skip { position: absolute; top: 8px; left: 16px; transform: translateY(-180%); z-index: 2; padding: 12px; background: white; color: var(--gestion-guinda); }
+.gestion-skip:focus { transform: translateY(0); }
+
+.gestion-page button, .gestion-page .gestion-export {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid #c9c2c6;
+  border-radius: 6px;
+  background: white;
+  color: var(--gestion-guinda);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+  text-decoration: none;
+}
+.gestion-page button:hover:not(:disabled), .gestion-page .gestion-export:hover { background: #f6edf0; border-color: var(--gestion-guinda); }
+.gestion-page button:disabled { opacity: 0.55; cursor: not-allowed; }
+.gestion-page .gestion-primary { background: var(--gestion-guinda); border-color: var(--gestion-guinda); color: white; }
+.gestion-page .gestion-primary:hover:not(:disabled) { background: #510018; }
+.gestion-page .gestion-logout { color: white; border-color: #ffffff66; background: transparent; white-space: nowrap; }
+.gestion-page .gestion-logout:hover:not(:disabled) { color: white; border-color: white; background: #ffffff18; }
+
+.gestion-workspace { display: grid; grid-template-columns: 212px minmax(0, 1fr); gap: 40px; max-width: 1440px; margin: 0 auto; padding: 40px 48px 56px; }
+.gestion-sidebar { position: sticky; top: 24px; align-self: start; }
+.gestion-area { color: var(--gestion-secundario); font-size: 12px; }
+.gestion-sidebar-title { margin-top: 8px !important; font-size: 20px; font-weight: 600; line-height: 1.4; }
+.gestion-sidebar nav { display: grid; gap: 8px; margin-top: 28px; }
+.gestion-page .gestion-sidebar button { width: 100%; justify-content: flex-start; padding: 13px 14px; text-align: left; background: transparent; border-color: transparent; color: var(--gestion-secundario); }
+.gestion-page .gestion-sidebar button[aria-current='page'] { background: #f1e5e9; color: var(--gestion-guinda); border-color: #e6d1d8; font-weight: 600; }
+.gestion-content { min-width: 0; }
+.gestion-context { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; padding-bottom: 24px; border-bottom: 1px solid var(--gestion-borde); }
+.gestion-context label { flex: 1 1 240px; max-width: 460px; }
+.gestion-context > button { margin-left: auto; }
+.gestion-heading { margin: 28px 0 24px; }
+.gestion-heading h1 { font-size: 30px; font-weight: 600; line-height: 1.25; letter-spacing: -0.5px; }
+.gestion-heading p { margin-top: 10px; font-size: 14px; color: var(--gestion-secundario); }
+.gestion-page label { display: block; font-size: 13px; font-weight: 500; }
+.gestion-page input, .gestion-page select, .gestion-page textarea { display: block; min-width: 0; max-width: 100%; width: 100%; min-height: 44px; margin-top: 7px; padding: 10px 12px; border: 1px solid #bdb7c0; border-radius: 5px; background: white; color: var(--gestion-texto); font: inherit; font-size: 14px; }
+.gestion-page select { text-overflow: ellipsis; }
+.gestion-page textarea { min-height: 92px; resize: vertical; }
+.gestion-page fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.gestion-page fieldset:disabled select, .gestion-page fieldset:disabled textarea { background: #f5f4f6; }
+.gestion-page h2 { font-size: 18px; font-weight: 600; line-height: 1.4; }
+.gestion-page h3 { font-size: 16px; font-weight: 600; line-height: 1.4; }
+.gestion-card { padding: 24px; margin-bottom: 24px; border: 1px solid var(--gestion-borde); border-radius: 8px; background: white; }
+.gestion-card-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 20px; }
+.gestion-card-header p { margin-top: 6px; font-size: 13px; color: var(--gestion-secundario); }
+.gestion-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0 0 24px; }
+.gestion-summary > div { padding: 20px 22px; background: white; border: 1px solid var(--gestion-borde); border-radius: 8px; }
+.gestion-summary dt { color: var(--gestion-secundario); font-size: 13px; }
+.gestion-summary dd { margin: 8px 0 0; font-size: 32px; font-weight: 600; line-height: 1.2; }
+.gestion-summary .gestion-count-received { color: #285c3c; }
+.gestion-summary .gestion-count-pending { color: #8b5b0e; }
+.gestion-state-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; }
+.gestion-state-copy { flex: 1 1 280px; max-width: 540px; }
+.gestion-state-copy p { margin-top: 10px; color: var(--gestion-secundario); font-size: 13px; }
+.gestion-state-copy h2 { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.gestion-state-form { flex: 0 0 auto; max-width: 420px; margin-left: auto; }
+.gestion-state-row:has(textarea) .gestion-state-form { flex-basis: 100%; max-width: none; margin-left: 0; }
+.gestion-state-form button { margin-top: 12px; }
+.gestion-state-form fieldset > button:first-child { margin-top: 0; }
+.gestion-state-form [role='status'] { margin-top: 12px; font-size: 13px; }
+.gestion-badge { display: inline-flex; align-items: center; gap: 7px; padding: 5px 9px; border: 1px solid #dedbe0; border-radius: 5px; background: #f1eff2; color: #57515b; font-size: 12px; font-weight: 500; white-space: nowrap; }
+.gestion-badge-open, .gestion-badge-received { background: #edf5ef; color: #285c3c; border-color: #cfe1d4; }
+.gestion-badge-pending { background: #fbf4e6; color: #80540c; border-color: #eadbb7; }
+.gestion-notice { margin-bottom: 24px !important; padding: 16px; border: 1px solid var(--gestion-borde); border-radius: 6px; background: white; font-size: 14px; }
+.gestion-error { color: #8c2435; background: #fff4f5; border-color: #e8c4cb; }
+.gestion-notice button { margin-top: 12px; }
+.gestion-page [role='status']:empty { display: none; }
+.gestion-empty { padding: 24px 8px; color: var(--gestion-secundario); font-size: 14px; text-align: center; }
+.gestion-table-scroll { overflow-x: auto; }
+.gestion-page table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+.gestion-page caption { padding-bottom: 16px; text-align: left; color: var(--gestion-secundario); font-size: 13px; }
+.gestion-page th { padding: 12px; border-bottom: 1px solid var(--gestion-borde); background: #f7f6f8; color: #66616a; font-size: 12px; font-weight: 500; text-align: left; }
+.gestion-page td { padding: 16px 12px; border-bottom: 1px solid #eeeaf0; vertical-align: top; overflow-wrap: anywhere; }
+.gestion-page tbody tr:last-child td { border-bottom: 0; }
+.gestion-docentes td:nth-child(2) { font-weight: 500; }
+.gestion-docentes td:first-child { color: var(--gestion-secundario); }
+.gestion-docentes time { display: block; min-width: 130px; }
+.gestion-history table { min-width: 800px; }
+.gestion-history h2 { margin-bottom: 20px; }
+.gestion-history td:first-child { min-width: 145px; }
+.gestion-history td:nth-child(2) { min-width: 150px; }
+.gestion-history td:nth-child(3) { min-width: 145px; }
+.gestion-history td:nth-child(4) { min-width: 140px; }
+.gestion-history td:last-child { min-width: 180px; }
+.gestion-history [role='alert'], .gestion-history [role='status'] { margin-bottom: 16px; }
+.gestion-programacion > section > h3 { margin: 24px 0 16px; }
+.gestion-programacion form { margin: 20px 0; }
+.gestion-programacion form button { margin-top: 12px; }
+.gestion-programacion p { margin: 16px 0; }
+.gestion-programacion table { min-width: 680px; }
+.gestion-programacion { overflow-x: auto; }
+.gestion-footer { padding: 20px 24px; border-top: 1px solid var(--gestion-borde); color: var(--gestion-secundario); font-size: 11px; text-align: center; }
+.gestion-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; margin-bottom: 20px; }
+.gestion-filters > label:first-child { flex: 1 1 230px; }
+.gestion-filters > label:nth-child(2) { flex: 1 1 170px; }
+.gestion-filter-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.gestion-results, .gestion-filter-note { margin: 0 0 18px !important; color: var(--gestion-secundario); font-size: 13px; }
+.gestion-filter-note { padding: 12px; background: #fbf4e6; border-radius: 5px; color: #80540c; }
+.gestion-muted { color: var(--gestion-secundario); font-size: 12px; }
+.gestion-docentes button { white-space: nowrap; }
+.gestion-docentes td:nth-child(2) { min-width: 135px; }
+.gestion-detail-heading { margin-bottom: 24px; }
+.gestion-detail-heading h2 { margin-top: 20px; font-size: 23px; }
+.gestion-detail-heading p { margin-top: 8px; color: var(--gestion-secundario); }
+.gestion-receipt { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-bottom: 24px; padding: 16px 20px; border: 1px solid #cfe1d4; border-radius: 6px; background: #edf5ef; color: #285c3c; font-size: 13px; }
+.gestion-detalle .docente-card { padding: 24px; margin-bottom: 24px; border: 1px solid var(--gestion-borde); border-radius: 8px; background: white; }
+.gestion-detalle .revision-course h3 { margin-top: 6px; }
+.gestion-detalle .revision-activity-list h3 { margin-bottom: 6px; color: var(--gestion-guinda); font-size: 13px; }
+.gestion-detalle .revision-option { overflow-x: auto; }
+.gestion-preparacion h2 { margin-bottom: 12px; }
+.gestion-prep-description { margin: 10px 0 20px !important; color: var(--gestion-secundario); font-size: 13px; line-height: 1.7; }
+.gestion-prep-details { margin: 20px 0; padding: 16px; border: 1px solid var(--gestion-borde); border-radius: 6px; }
+.gestion-prep-details summary { color: var(--gestion-guinda); font-size: 14px; font-weight: 500; cursor: pointer; }
+.gestion-prep-details[open] summary { margin-bottom: 18px; }
+.gestion-prep-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.gestion-prep-form { margin: 18px 0; }
+.gestion-prep-form button { margin-top: 16px; }
+.gestion-prep-form .gestion-notice { margin-top: 16px; }
+.gestion-preparacion > .gestion-card > label { margin: 20px 0; }
+.gestion-preparacion .gestion-results { margin-top: 16px !important; }
+.gestion-success { background: #edf5ef; border-color: #cfe1d4; color: #285c3c; }
+.gestion-field-error { display: block; margin-top: 7px; color: #8c2435; font-size: 12px; line-height: 1.5; }
+.gestion-page input[aria-invalid='true'], .gestion-page select[aria-invalid='true'] { border-color: #8c2435; }
+
+@media (max-width: 1100px) {
+  .gestion-workspace { grid-template-columns: 190px minmax(0, 1fr); padding: 32px; gap: 28px; }
+  .gestion-state-row { align-items: flex-start; }
+}
+@media (max-width: 950px) {
+  .gestion-workspace { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .gestion-sidebar { position: static; }
+  .gestion-sidebar-title { display: none; }
+  .gestion-sidebar nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .gestion-page .gestion-sidebar button { width: auto; }
+  .gestion-context { padding-bottom: 20px; }
+}
+@media (max-width: 600px) {
+  .gestion-workspace { padding: 24px 20px 36px; }
+  .gestion-sidebar nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .gestion-page .gestion-sidebar button { padding: 10px; font-size: 12px; }
+  .gestion-context { gap: 12px; }
+  .gestion-context label { flex-basis: 100%; max-width: none; }
+  .gestion-context > button { margin-left: 0; }
+  .gestion-heading h1 { font-size: 26px; }
+  .gestion-summary { gap: 8px; }
+  .gestion-summary > div { padding: 14px 10px; }
+  .gestion-summary dt { font-size: 11px; }
+  .gestion-summary dd { font-size: 27px; }
+  .gestion-card { padding: 20px; }
+  .gestion-detalle .docente-card { padding: 20px; }
+  .gestion-prep-fields { grid-template-columns: minmax(0, 1fr); }
+  .gestion-filters > label, .gestion-filters > label:first-child, .gestion-filters > label:nth-child(2) { flex-basis: 100%; }
+  .gestion-state-form { margin-left: 0; max-width: none; flex-basis: 100%; }
+  .gestion-card-header { align-items: flex-start; }
+  .gestion-docentes thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .gestion-docentes, .gestion-docentes tbody, .gestion-docentes tr, .gestion-docentes td { display: block; width: 100%; }
+  .gestion-docentes tr { padding: 16px 0; border-bottom: 1px solid var(--gestion-borde); }
+  .gestion-docentes tr:first-child { padding-top: 0; }
+  .gestion-docentes tr:last-child { border-bottom: 0; padding-bottom: 0; }
+  .gestion-page .gestion-docentes td { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 12px; padding: 7px 0; border: 0; }
+  .gestion-docentes td::before { content: attr(data-label); color: var(--gestion-secundario); font-size: 12px; font-weight: 400; }
+  .gestion-docentes td > .gestion-badge { justify-self: start; }
+}

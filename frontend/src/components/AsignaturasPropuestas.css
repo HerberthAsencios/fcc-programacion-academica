@@ -1,0 +1,24 @@
+.asignaturas-panel .asignaturas-descripcion { color: var(--fcc-secundario); font-size: 13px; }
+.asignaturas-panel .docente-notice { margin-top: 12px; }
+.asignaturas-tabla { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 14px; }
+.asignaturas-tabla th, .asignaturas-tabla td { padding: 9px 8px; border-bottom: 1px solid var(--fcc-borde); }
+.asignaturas-tabla thead { background: #f5f0f2; color: var(--fcc-guinda); }
+.asignaturas-tabla thead th { font-weight: 600; }
+.asignaturas-tabla thead th:first-child { width: 46px; }
+.asignaturas-tabla thead th:nth-child(3), .asignaturas-tabla thead th:nth-child(4) { width: 20%; }
+.asignaturas-tabla .asignaturas-prioridad { text-align: center; color: var(--fcc-guinda); }
+.docente-page .asignaturas-tabla select { margin: 0; padding-inline: 8px; font-size: 14px; text-overflow: ellipsis; }
+.asignaturas-etiqueta { display: none; }
+.asignaturas-acciones { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+.docente-page .asignaturas-acciones p[role='status']:not(:empty) { margin: 12px 0 0; color: #285c3c; }
+.docente-page .asignaturas-panel .asignaturas-error { margin-top: 14px; color: #9a1736; }
+
+@media (max-width: 620px) {
+  .asignaturas-tabla, .asignaturas-tabla tbody { display: block; }
+  .asignaturas-tabla thead { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  .asignaturas-tabla tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; padding: 12px 0; border-bottom: 1px solid var(--fcc-borde); }
+  .asignaturas-tabla tbody th, .asignaturas-tabla td { padding: 0; border: 0; }
+  .asignaturas-tabla .asignaturas-prioridad, .asignaturas-curso { grid-column: 1 / -1; text-align: left; }
+  .asignaturas-etiqueta { display: inline; }
+  .asignaturas-tabla label .asignaturas-etiqueta { display: block; margin-bottom: 4px; }
+}

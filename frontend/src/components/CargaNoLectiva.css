@@ -1,0 +1,40 @@
+.docente-page .carga-f03 fieldset.carga-f03-actividad { margin-top: 16px; padding: 14px; border: 1px solid var(--fcc-borde); border-radius: 6px; }
+.carga-f03-actividad button, .carga-f03-agregar, .carga-f03-error, .carga-f03-quitar { margin-top: 12px; }
+.carga-f03-error { color: #9a1736; }
+.carga-f03-resumen { display: grid; gap: 14px; }
+.carga-f03-item { padding: 10px 0; }
+.carga-f03-item dd { white-space: pre-wrap; overflow-wrap: anywhere; }
+.carga-f03-declarado { display: flex; gap: 6px 14px; flex-wrap: wrap; padding-top: 8px; }
+.carga-f03-cabecera { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 280px); gap: 12px 24px; align-items: start; }
+.carga-f03-actividad-inicial { margin-top: 12px; }
+.carga-f03-declarado output { font-weight: 600; color: var(--fcc-guinda); }
+.carga-f03-investigacion-columnas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); align-items: start; gap: 16px 24px; margin-top: 16px; }
+.carga-f03-condiciones { display: grid; gap: 14px; }
+.carga-f03-actividad-rol, .carga-f03-actividad-campos { margin-top: 16px; }
+.docente-page .carga-f03-condicion legend { font-size: 14px; }
+.carga-f03-opciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.carga-f03-roles { display: grid; }
+.docente-page .carga-f03-quitar-rol { margin-top: 4px; padding: 4px 8px; border-color: transparent; }
+.docente-page .carga-f03-opciones label { display: inline-flex; min-height: 44px; align-items: center; gap: 7px; padding: 8px 12px; border: 1px solid var(--fcc-borde); border-radius: 6px; }
+.docente-page .carga-f03-opciones label:has(input:checked) { background: #f5f0f2; border-color: var(--fcc-guinda); }
+.docente-page .carga-f03-opciones input { inline-size: 17px; block-size: 17px; min-height: 0; margin: 0; padding: 0; accent-color: var(--fcc-guinda); }
+.carga-f03-condiciones-aviso { grid-column: 1 / -1; color: var(--fcc-guinda); }
+.carga-f03-gestion-grupo { margin-top: 20px; }
+.carga-f03-gestion-grupo h4 { margin: 0 0 12px; }
+.docente-page .carga-f03 fieldset.carga-f03-gestion-fila { min-width: 0; padding: 0; }
+.carga-f03-gestion-cargo, .carga-f03-gestion-grupo + .carga-f03-gestion-fila, .carga-f03-gestion-fila + .carga-f03-gestion-fila {
+  border-top: 1px solid var(--fcc-borde); padding-top: 12px; margin-top: 12px;
+}
+.carga-f03-gestion-cargo > button { margin-top: 12px; }
+.carga-f03-gestion-columnas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 280px); align-items: start; gap: 12px 24px; }
+.carga-f03-gestion-detalle { display: grid; gap: 12px; }
+.docente-page .carga-f03-gestion-en-linea { display: grid; grid-template-columns: minmax(0, 12rem) minmax(0, 1fr); align-items: center; gap: 10px; }
+.docente-page .carga-f03-gestion-resolucion { grid-template-columns: max-content minmax(0, 1fr); }
+.docente-page .carga-f03-gestion-en-linea input { margin: 0; }
+.carga-f03-gestion-horas { max-width: 360px; margin-top: 24px; }
+.carga-f03-gestion-horas .docente-field-help { display: block; }
+
+@media (max-width: 620px) {
+  .carga-f03-cabecera, .carga-f03-investigacion-columnas, .carga-f03-gestion-columnas { grid-template-columns: minmax(0, 1fr); }
+  .docente-page .carga-f03-gestion-en-linea { grid-template-columns: minmax(0, 1fr); }
+}

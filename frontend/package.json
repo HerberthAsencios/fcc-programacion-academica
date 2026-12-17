@@ -7,6 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
+    "check:sesion": "node scripts/check-session-flow.mjs",
+    "check:opciones": "node scripts/check-options.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

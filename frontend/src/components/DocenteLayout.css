@@ -1,0 +1,125 @@
+#root:has(> .docente-page) { width: 100%; }
+
+.docente-page {
+  --fcc-guinda: #6b001f;
+  --fcc-dorado: #b77f06;
+  --fcc-texto: #28272b;
+  --fcc-secundario: #63616a;
+  --fcc-borde: #e2dfe4;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  background: #f7f6f4;
+  color: var(--fcc-texto);
+  color-scheme: light;
+  font-family: 'FCC Roboto', Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.docente-page *, .docente-page *::before, .docente-page *::after { box-sizing: border-box; }
+.docente-page [hidden] { display: none !important; }
+.docente-page h1, .docente-page h2, .docente-page h3, .docente-page h4, .docente-page p { margin: 0; }
+.docente-page :focus-visible { outline: 3px solid var(--fcc-dorado); outline-offset: 3px; }
+.docente-skip { position: absolute; top: 8px; left: 16px; transform: translateY(-180%); z-index: 1; padding: 12px; background: white; color: var(--fcc-guinda); }
+.docente-skip:focus { transform: translateY(0); }
+
+.docente-page button {
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid #c9c2c6;
+  border-radius: 6px;
+  background: white;
+  color: var(--fcc-guinda);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.docente-page button:hover:not(:disabled) { background: #f6edf0; border-color: var(--fcc-guinda); }
+.docente-page button:disabled { cursor: not-allowed; opacity: 0.55; }
+.docente-page .docente-primary { border-color: var(--fcc-guinda); background: var(--fcc-guinda); color: white; }
+.docente-page .docente-primary:hover:not(:disabled) { background: #510018; }
+.docente-page .docente-logout { border-color: #ffffff66; color: white; background: transparent; white-space: nowrap; }
+.docente-page .docente-logout:hover:not(:disabled) { background: #ffffff18; border-color: white; }
+
+.docente-workspace { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 40px; max-width: 1440px; margin: 0 auto; padding: 40px 48px 56px; }
+.docente-sidebar { align-self: start; position: sticky; top: 24px; }
+.docente-mobile-nav { display: none; margin-top: 16px; }
+.docente-eyebrow { color: var(--fcc-secundario); font-size: 11px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; }
+.docente-periodo { margin-top: 8px !important; font-size: 19px; font-weight: 600; overflow-wrap: anywhere; }
+.docente-section-links { display: grid; gap: 4px; padding: 0; margin: 20px 0 0; list-style: none; }
+.docente-page .docente-section-links button { width: 100%; padding: 10px 12px; text-align: left; border-color: transparent; background: transparent; font-size: 13px; line-height: 1.4; }
+.docente-content { min-width: 0; }
+.docente-context { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding-bottom: 24px; border-bottom: 1px solid var(--fcc-borde); }
+.docente-context label { flex: 1 1 230px; max-width: 450px; font-size: 12px; color: var(--fcc-secundario); }
+.docente-context select { margin-top: 6px; }
+.docente-badges { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding-bottom: 5px; }
+.docente-badge { display: inline-flex; padding: 5px 10px; border: 1px solid var(--fcc-borde); border-radius: 5px; background: #eeecee; font-size: 11px; font-weight: 500; }
+.docente-badge-open { background: #ecf4ee; border-color: #d1e2d5; color: #285c3c; }
+.docente-badge-draft { background: #f9f1df; border-color: #e9dbb4; color: #745216; }
+.docente-title-block { margin: 24px 0 20px; }
+.docente-title-block h1 { font-size: 32px; line-height: 1.2; font-weight: 600; letter-spacing: -0.7px; }
+.docente-title-block h1:focus { outline: none; }
+.docente-save-status { display: flex; align-items: baseline; gap: 9px; margin-bottom: 24px; font-size: 12px; color: var(--fcc-secundario); }
+.docente-status-dot { display: inline-block; flex: 0 0 6px; width: 6px; height: 6px; border-radius: 50%; background: #7b8780; }
+.docente-status-pending { background: var(--fcc-dorado); }
+.docente-notice { margin-bottom: 20px !important; padding: 14px 16px; border: 1px solid #e8d8af; border-radius: 6px; background: #fbf5e8; font-size: 13px; line-height: 1.6; }
+.docente-carga-aviso { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.docente-card { margin: 0 0 24px; padding: 26px; border: 1px solid var(--fcc-borde); border-radius: 8px; background: white; }
+.docente-page h2 { margin-bottom: 18px; font-size: 19px; line-height: 1.4; font-weight: 600; }
+.docente-page h3 { margin: 16px 0 12px; font-size: 16px; font-weight: 600; }
+.docente-formulario { display: grid; gap: 28px; }
+.docente-seccion > h2 { margin-bottom: 16px; scroll-margin-top: 20px; font-size: 23px; }
+.docente-seccion .docente-card > h3 { margin: 0 0 16px; }
+.docente-page fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.docente-page fieldset.docente-card { padding: 26px; border: 1px solid var(--fcc-borde); margin-bottom: 24px; }
+.docente-page legend { padding: 0; font-size: 16px; font-weight: 600; }
+.docente-page form p + p { margin-top: 16px; }
+.docente-page label { display: block; font-size: 13px; font-weight: 500; }
+.docente-page input, .docente-page select, .docente-page textarea { display: block; width: 100%; min-width: 0; min-height: 46px; margin-top: 7px; padding: 10px 12px; border: 1px solid #bbb6be; border-radius: 5px; background: white; color: var(--fcc-texto); font: inherit; font-size: 15px; }
+.docente-page textarea { min-height: 100px; resize: vertical; }
+.docente-page input[readonly] { background: #f5f4f6; color: #63616a; border-color: #dfdce2; }
+.docente-page input:disabled, .docente-page select:disabled, .docente-page textarea:disabled { background: #f5f4f6; color: #63616a; }
+.docente-field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.docente-field-wide { grid-column: 1 / -1; }
+.docente-field-help { margin-top: 8px !important; color: var(--fcc-secundario); font-size: 12px; }
+.docente-form-note { margin: 0 0 24px !important; color: var(--fcc-secundario); font-size: 13px; }
+.docente-save-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.docente-save-actions p { color: var(--fcc-secundario); font-size: 13px; }
+.docente-receipt { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; padding: 16px 20px; border: 1px solid #d1e2d5; border-radius: 6px; background: #edf5ef; color: #285c3c; }
+.docente-receipt p { font-size: 13px; }
+.docente-receipt strong { display: block; margin-bottom: 4px; }
+.docente-receipt-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.docente-footer { padding: 20px 24px; border-top: 1px solid var(--fcc-borde); color: var(--fcc-secundario); font-size: 11px; text-align: center; }
+.docente-course-list { padding: 0; margin: 0 0 24px; list-style: none; }
+.docente-course-list > li { padding: 16px 0; border-bottom: 1px solid var(--fcc-borde); }
+.docente-course-list > li:first-child { padding-top: 0; }
+.docente-page .docente-card form { margin-top: 24px; }
+.docente-page .docente-card form button { margin-top: 12px; margin-right: 8px; }
+.docente-page .docente-card form fieldset fieldset { margin: 16px 0; padding: 16px; border: 1px solid var(--fcc-borde); border-radius: 5px; }
+.docente-page [role='status']:empty { display: none; }
+.docente-page .docente-card [role='status']:not(:empty) { margin-top: 16px; font-size: 13px; }
+
+@media (max-width: 1100px) {
+  .docente-workspace { grid-template-columns: 200px minmax(0, 1fr); padding: 32px; gap: 28px; }
+}
+
+@media (max-width: 850px) {
+  .docente-workspace { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .docente-sidebar { position: static; }
+  .docente-periodo { font-size: 17px; }
+  .docente-section-links { display: flex; flex-wrap: wrap; }
+}
+
+@media (max-width: 540px) {
+  .docente-workspace { padding: 24px 20px 36px; }
+  .docente-desktop-nav { display: none; }
+  .docente-mobile-nav { display: block; }
+  .docente-field-grid { grid-template-columns: minmax(0, 1fr); }
+  .docente-card, .docente-page fieldset.docente-card { padding: 20px; }
+  .docente-title-block h1 { font-size: 27px; }
+  .docente-seccion > h2 { font-size: 20px; }
+}

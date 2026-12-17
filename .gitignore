@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.sqlite3
+.env
+.env.*
+!.env.example
+.venv/
+
+# Referencias de trabajo y archivo fuente del logo.
+/REFERENCIAS_PROYECTO_LOCAL.md
+/universidad-nacional-mayor-de-san-marcos-seeklogo.png

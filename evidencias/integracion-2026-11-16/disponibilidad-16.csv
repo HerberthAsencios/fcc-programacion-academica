@@ -1,0 +1,4 @@
+﻿periodo;codigo_docente;docente;revision;codigo_asignatura;asignatura;prioridad;opcion_id;opcion;bloque_id;bloque;dia;inicio;fin
+QA-INT-353a34;DEMO-M1;Docente de prueba;2;DEMO-CT01;Contabilidad General;1;35;1;53;1;Jueves;08:00;09:00
+QA-INT-353a34;DEMO-M1;Docente de prueba;2;DEMO-CT01;Contabilidad General;1;36;2;51;1;Martes;09:00;10:00
+QA-INT-353a34;DEMO-M1;Docente de prueba;2;DEMO-CT02;Costos y Presupuestos;2;37;1;52;1;Martes;08:00;09:00

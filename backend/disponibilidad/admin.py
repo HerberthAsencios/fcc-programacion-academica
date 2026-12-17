@@ -7,6 +7,7 @@ from .models import Asignatura, Convocado, Docente, Periodo, Recopilacion
 class PeriodoAdmin(admin.ModelAdmin):
     list_display = ("codigo", "denominacion", "activo")
     search_fields = ("codigo", "denominacion")
+    filter_horizontal = ("asignaturas_ofertadas",)
 
     def get_readonly_fields(self, request, obj=None):
         return ("codigo",) if obj else ()

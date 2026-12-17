@@ -1,0 +1,33 @@
+.horario-panel .horario-ayuda { color: var(--fcc-secundario); font-size: 14px; }
+.horario-panel .horario-contador { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; margin-top: 12px; }
+.horario-contador strong { color: var(--fcc-guinda); }
+.horario-contador span { color: var(--fcc-secundario); font-size: 13px; }
+.docente-page .docente-card.horario-panel form { margin-top: 16px; }
+.horario-cuadricula { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: center; font-size: 12px; }
+.horario-columna-dia { width: 86px; }
+.horario-cuadricula th, .horario-cuadricula td { padding: 4px; border: 1px solid var(--fcc-borde); }
+.horario-cuadricula thead { color: var(--fcc-guinda); background: #f5f0f2; }
+.horario-cuadricula thead th { padding-block: 8px; }
+.docente-page .horario-casilla { display: grid; min-height: 44px; place-content: center; justify-items: center; border-radius: 5px; background: #faf8f9; }
+.horario-casilla:has(input:checked) { background: #f0e1e7; }
+.horario-casilla.horario-casilla-fuera { background: #faeed9; }
+.horario-casilla:has(input:disabled) { color: var(--fcc-secundario); background: transparent; }
+.docente-page .horario-panel .horario-aviso { margin-top: 12px; margin-bottom: 0; }
+.horario-casilla:has(input:enabled) { cursor: pointer; }
+.docente-page .horario-casilla input { inline-size: 19px; block-size: 19px; min-height: 0; padding: 0; margin: 0; accent-color: var(--fcc-guinda); }
+.horario-turno-movil, .horario-rango-movil { display: none; }
+.horario-acciones { margin-top: 12px; }
+.docente-page .horario-panel .horario-error { margin-top: 12px; color: #9a1736; }
+
+@media (max-width: 1050px) {
+  .horario-cuadricula, .horario-cuadricula tbody { display: block; }
+  .horario-cuadricula colgroup { display: none; }
+  .horario-cuadricula thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .horario-cuadricula tbody tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 6px; padding: 12px 0 16px; border-top: 1px solid var(--fcc-borde); }
+  .horario-cuadricula tbody th, .horario-cuadricula td { padding: 0; border: 0; }
+  .horario-cuadricula tbody th { grid-column: 1 / -1; text-align: left; font-size: 15px; }
+  .horario-cuadricula td { display: flex; flex-direction: column; justify-content: flex-end; margin-top: 10px; }
+  .horario-turno-movil { display: block; align-self: flex-start; margin-bottom: 5px; color: var(--fcc-guinda); font-weight: 600; }
+  .horario-rango-movil { display: block; white-space: nowrap; font-size: 11px; }
+  .horario-casilla { gap: 3px; padding: 4px 0; }
+}

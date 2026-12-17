@@ -6,6 +6,10 @@ class Periodo(models.Model):
     codigo = models.CharField(max_length=20, unique=True)
     denominacion = models.CharField(max_length=100)
     activo = models.BooleanField(default=True)
+    asignaturas_ofertadas = models.ManyToManyField(
+        "Asignatura", blank=True, related_name="periodos_ofertados",
+        help_text="Si se deja vacío, se usa el catálogo compartido de asignaturas activas.",
+    )
 
 
 class Docente(models.Model):
@@ -24,6 +28,9 @@ class Asignatura(models.Model):
     codigo = models.CharField(max_length=30, unique=True)
     denominacion = models.CharField(max_length=200)
     activo = models.BooleanField(default=True)
+
+    def __str__(self):
+        return f"{self.codigo} · {self.denominacion}"
 
 class Recopilacion(models.Model):
     class Estado(models.TextChoices):
@@ -93,12 +100,18 @@ class RevisionFicha(models.Model):
     )
     creada_en = models.DateTimeField(auto_now_add=True)
     enviada_en = models.DateTimeField(null=True, blank=True)
+    actualizada_en = models.DateTimeField(null=True, blank=True, editable=False)
 
     codigo_docente = models.CharField(max_length=30, blank=True)
     nombres = models.CharField(max_length=200, blank=True)
     contacto = models.CharField(max_length=254, blank=True)
     categoria = models.CharField(max_length=100, blank=True)
     dedicacion = models.CharField(max_length=100, blank=True)
+    telefono = models.CharField(max_length=30, blank=True)
+    correo = models.EmailField(max_length=254, blank=True)
+    horas_dedicacion = models.DecimalField(max_digits=6, decimal_places=2, null=True, blank=True)
+    horario_tentativo = models.JSONField(default=list, blank=True)
+    carga_no_lectiva_f03 = models.JSONField(null=True, blank=True)
 
     class Meta:
         constraints = [
@@ -109,6 +122,11 @@ class RevisionFicha(models.Model):
         ]
 
 class CursoPropuesto(models.Model):
+    class Turno(models.TextChoices):
+        MANANA = "M", "Mañana"
+        TARDE = "T", "Tarde"
+        NOCHE = "N", "Noche"
+
     revision = models.ForeignKey(
         RevisionFicha,
         on_delete=models.PROTECT,
@@ -117,6 +135,7 @@ class CursoPropuesto(models.Model):
     asignatura = models.ForeignKey(Asignatura, on_delete=models.PROTECT)
     prioridad = models.PositiveIntegerField()
     denominacion_copia = models.CharField(max_length=200)
+    turno = models.CharField(max_length=1, choices=Turno.choices, null=True, blank=True)
     plan_ref = models.CharField(max_length=100, blank=True)
     ciclo_ref = models.CharField(max_length=30, blank=True)
     escuela_ref = models.CharField(max_length=100, blank=True)
