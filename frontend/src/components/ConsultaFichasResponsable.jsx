@@ -1,13 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
+import { ArrowUpRight, CircleCheck, Clock3, Download, Search, Users, X } from 'lucide-react'
 import ResumenFicha from './ResumenFicha.jsx'
 
 function DetalleFichaResponsable({ recopilacionId, seleccion, campos, onConsultar, onVolver }) {
   const [ficha, setFicha] = useState(null)
   const [error, setError] = useState('')
   const [intento, setIntento] = useState(0)
+  const panel = useRef(null)
   const titulo = useRef(null)
 
-  useEffect(() => { titulo.current?.focus() }, [])
+  useEffect(() => {
+    if (!panel.current.open) panel.current.showModal()
+    titulo.current?.focus()
+  }, [])
 
   useEffect(() => {
     const control = new AbortController()
@@ -27,12 +32,22 @@ function DetalleFichaResponsable({ recopilacionId, seleccion, campos, onConsulta
     setIntento((actual) => actual + 1)
   }
 
+  function cerrar(evento) {
+    evento.preventDefault()
+    panel.current.close()
+    onVolver()
+  }
+
   return (
-    <section className="gestion-detalle" aria-labelledby="gestion-detalle-titulo">
+    <dialog ref={panel} className="gestion-detalle" aria-labelledby="gestion-detalle-titulo" onCancel={cerrar}>
       <div className="gestion-detail-heading">
-        <button type="button" onClick={onVolver}>← Volver al listado</button>
-        <h2 id="gestion-detalle-titulo" ref={titulo} tabIndex={-1}>Ficha recibida</h2>
-        <p>{ficha?.recibida.nombres || seleccion.nombres}</p>
+        <div>
+          <h2 id="gestion-detalle-titulo" ref={titulo} tabIndex={-1}>Ficha recibida</h2>
+          <p>{ficha?.recibida.nombres || seleccion.nombres}</p>
+        </div>
+        <button className="gestion-icon-button" type="button" onClick={cerrar} aria-label="Cerrar ficha" title="Cerrar ficha">
+          <X size={20} aria-hidden="true" />
+        </button>
       </div>
       {ficha === null ? (
         <div className={`gestion-notice ${error ? 'gestion-error' : ''}`}>
@@ -56,11 +71,11 @@ function DetalleFichaResponsable({ recopilacionId, seleccion, campos, onConsulta
           />
         </>
       )}
-    </section>
+    </dialog>
   )
 }
 
-export default function ConsultaFichasResponsable({ recopilacionId, datos, campos, onConsultar }) {
+export default function ConsultaFichasResponsable({ recopilacionId, datos, campos, onConsultar, children }) {
   const [buscar, setBuscar] = useState('')
   const [estado, setEstado] = useState('')
   const [filtros, setFiltros] = useState({ buscar: '', estado: '' })
@@ -88,8 +103,18 @@ export default function ConsultaFichasResponsable({ recopilacionId, datos, campo
 
   function aplicar(evento) {
     evento.preventDefault()
-    setFiltros({ buscar: buscar.trim(), estado })
+    aplicarFiltros(buscar.trim(), estado)
+  }
+
+  function aplicarFiltros(busqueda, estadoAplicado) {
+    setFiltros({ buscar: busqueda, estado: estadoAplicado })
     setIntento((actual) => actual + 1)
+  }
+
+  function filtrarPorIndicador(nuevoEstado) {
+    setEstado(nuevoEstado)
+    aplicarFiltros(filtros.buscar, nuevoEstado)
+    tituloListado.current?.focus()
   }
 
   function limpiar() {
@@ -98,33 +123,53 @@ export default function ConsultaFichasResponsable({ recopilacionId, datos, campo
     setFiltros({ buscar: '', estado: '' })
   }
 
-  function volver() {
-    setSeleccion(null)
-    requestAnimationFrame(() => tituloListado.current?.focus())
-  }
-
   if (!datos) return null
 
   const resultadoActual = resultado?.consulta === consulta && resultado?.base === datos && resultado?.intento === intento
   const docentes = consulta ? (resultadoActual ? resultado.docentes : null) : datos.docentes
   const error = consulta && resultadoActual ? resultado.error : ''
   const cambiosPendientes = buscar.trim() !== filtros.buscar || estado !== filtros.estado
+  const avance = datos.total > 0 ? Math.floor(100 * datos.recibidas / datos.total) : 0
+  const indicadores = [
+    { etiqueta: 'Convocados', cantidad: datos.total, estado: '', icono: <Users size={20} aria-hidden="true" /> },
+    { etiqueta: 'Recibidas', cantidad: datos.recibidas, estado: 'RECIBIDA', icono: <CircleCheck size={20} aria-hidden="true" /> },
+    { etiqueta: 'Pendientes', cantidad: datos.pendientes, estado: 'PENDIENTE', icono: <Clock3 size={20} aria-hidden="true" /> },
+  ]
 
   return (
     <>
-      <section className="gestion-card" aria-labelledby="gestion-docentes-titulo" hidden={seleccion !== null}>
+      <section className="gestion-recepcion" aria-label="Resumen de recepción">
+        <div className="gestion-summary" role="group" aria-label="Filtrar fichas por estado">
+          {indicadores.map(({ etiqueta, cantidad, estado: estadoIndicador, icono }) => (
+            <button key={etiqueta} type="button" className="gestion-metrica" data-estado={estadoIndicador} aria-pressed={filtros.estado === estadoIndicador} onClick={() => filtrarPorIndicador(estadoIndicador)}>
+              <span className="gestion-metrica-icono">{icono}</span>
+              <span className="gestion-metrica-texto"><span>{etiqueta}</span><strong>{cantidad}</strong></span>
+              <ArrowUpRight className="gestion-metrica-flecha" size={16} aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+        <div className="gestion-avance">
+          <label htmlFor="gestion-avance-recepcion">Avance de recepción</label>
+          <strong aria-hidden="true">{avance}%</strong>
+          <progress id="gestion-avance-recepcion" max={datos.total || 1} value={datos.recibidas} aria-valuetext={`${avance}% (${datos.recibidas} de ${datos.total} convocados)`} />
+        </div>
+      </section>
+      {children}
+      <section className="gestion-card gestion-listado" aria-labelledby="gestion-docentes-titulo">
         <div className="gestion-card-header">
           <div>
             <h2 id="gestion-docentes-titulo" ref={tituloListado} tabIndex={-1}>Fichas docentes</h2>
-            <p>Último envío de cada docente convocado.</p>
           </div>
           {docentes ? (
-            <a className="gestion-export" href={`/api/gestion/recopilaciones/${recopilacionId}/disponibilidad.csv${consulta ? `?${consulta}` : ''}`}>Exportar CSV</a>
-          ) : <button type="button" disabled>Exportar CSV</button>}
+            <a className="gestion-export" href={`/api/gestion/recopilaciones/${recopilacionId}/disponibilidad.csv${consulta ? `?${consulta}` : ''}`}><Download size={17} aria-hidden="true" /> Exportar CSV</a>
+          ) : <button type="button" disabled><Download size={17} aria-hidden="true" /> Exportar CSV</button>}
         </div>
         <form className="gestion-filters" onSubmit={aplicar} role="search" aria-label="Filtrar fichas docentes">
           <label>Buscar docente
-            <input type="search" value={buscar} onChange={(evento) => setBuscar(evento.target.value)} placeholder="Nombre o código" />
+            <span className="gestion-campo-busqueda">
+              <Search size={17} aria-hidden="true" />
+              <input type="search" value={buscar} onChange={(evento) => setBuscar(evento.target.value)} placeholder="Nombre o código" />
+            </span>
           </label>
           <label>Estado de la ficha
             <select value={estado} onChange={(evento) => setEstado(evento.target.value)}>
@@ -157,7 +202,7 @@ export default function ConsultaFichasResponsable({ recopilacionId, datos, campo
                         <td data-label="Estado"><span className={`gestion-badge ${docente.estado === 'RECIBIDA' ? 'gestion-badge-received' : 'gestion-badge-pending'}`}>{docente.estado === 'RECIBIDA' ? 'Recibida' : 'Pendiente'}</span></td>
                         <td data-label="Revisión">{docente.revision_enviada ?? '—'}</td>
                         <td data-label="Fecha de envío">{docente.fecha_envio ? <time dateTime={docente.fecha_envio}>{new Date(docente.fecha_envio).toLocaleString('es-PE', { timeZone: 'America/Lima' })}</time> : '—'}</td>
-                        <td data-label="Consulta">{docente.estado === 'RECIBIDA' ? <button type="button" onClick={() => setSeleccion(docente)} aria-label={`Ver ficha de ${docente.nombres}, revisión ${docente.revision_enviada}`}>Ver ficha</button> : <span className="gestion-muted">Sin envío</span>}</td>
+                        <td data-label="Consulta">{docente.estado === 'RECIBIDA' ? <button type="button" onClick={() => setSeleccion(docente)} aria-label={`Ver ficha de ${docente.nombres}, revisión ${docente.revision_enviada}`}>Ver ficha <ArrowUpRight size={15} aria-hidden="true" /></button> : <span className="gestion-muted">Sin envío</span>}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -167,7 +212,7 @@ export default function ConsultaFichasResponsable({ recopilacionId, datos, campo
           </>
         )}
       </section>
-      {seleccion && <DetalleFichaResponsable key={`${seleccion.id}-${seleccion.revision_enviada}`} recopilacionId={recopilacionId} seleccion={seleccion} campos={campos} onConsultar={onConsultar} onVolver={volver} />}
+      {seleccion && <DetalleFichaResponsable key={`${seleccion.id}-${seleccion.revision_enviada}`} recopilacionId={recopilacionId} seleccion={seleccion} campos={campos} onConsultar={onConsultar} onVolver={() => setSeleccion(null)} />}
     </>
   )
 }

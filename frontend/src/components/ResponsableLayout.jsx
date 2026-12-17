@@ -1,12 +1,13 @@
 import { useRef } from 'react'
+import { CalendarDays, ClipboardCheck, FolderOpen, History, LogOut } from 'lucide-react'
 import CabeceraInstitucional from './CabeceraInstitucional.jsx'
 import './ResponsableLayout.css'
 
 const vistas = {
-  preparacion: { titulo: 'Preparar recopilación', descripcion: 'Organiza el periodo, los docentes convocados y el catálogo de asignaturas.' },
-  seguimiento: { titulo: 'Seguimiento de fichas', descripcion: 'Consulta la recepción de las fichas y administra el estado de la recopilación.' },
-  historial: { titulo: 'Historial de operaciones', descripcion: 'Consulta los cambios registrados en la recopilación seleccionada.' },
-  programacion: { titulo: 'Programación académica', descripcion: 'Consulta la generación y las propuestas de horario de la recopilación.' },
+  preparacion: { titulo: 'Preparar recopilación', etiqueta: 'Preparación', icono: <FolderOpen size={18} aria-hidden="true" /> },
+  seguimiento: { titulo: 'Seguimiento de fichas', etiqueta: 'Seguimiento', icono: <ClipboardCheck size={18} aria-hidden="true" /> },
+  historial: { titulo: 'Historial de operaciones', etiqueta: 'Historial', icono: <History size={18} aria-hidden="true" /> },
+  programacion: { titulo: 'Programación académica', etiqueta: 'Programación', icono: <CalendarDays size={18} aria-hidden="true" /> },
 }
 
 export default function ResponsableLayout({
@@ -25,26 +26,26 @@ export default function ResponsableLayout({
       <a className="gestion-skip" href="#contenido-gestion">Ir al contenido</a>
       <CabeceraInstitucional portal="Portal del responsable">
         <button className="gestion-logout" type="button" onClick={onCerrar} disabled={cerrando || ocupado}>
+          <LogOut size={17} aria-hidden="true" />
           {cerrando ? 'Cerrando sesión…' : 'Cerrar sesión'}
         </button>
       </CabeceraInstitucional>
       <div className="gestion-workspace">
         <aside className="gestion-sidebar">
-          <p className="gestion-area">Gestión académica</p>
           <p className="gestion-sidebar-title">Disponibilidad docente</p>
           <nav aria-label="Secciones del responsable">
-            {Object.entries(vistas).filter(([id]) => id !== 'programacion' || puedeProgramar).map(([id, { titulo }]) => (
+            {Object.entries(vistas).filter(([id]) => id !== 'programacion' || puedeProgramar).map(([id, { etiqueta, icono }]) => (
               <button key={id} type="button" aria-current={vista === id ? 'page' : undefined} onClick={() => cambiarVista(id)}>
-                {titulo}
+                {icono}
+                {etiqueta}
               </button>
             ))}
           </nav>
         </aside>
         <main id="contenido-gestion" className="gestion-content">
-          <div className="gestion-context">{controles}</div>
           <header className="gestion-heading">
             <h1 ref={titulo} tabIndex={-1}>{vistas[vista].titulo}</h1>
-            <p>{vistas[vista].descripcion}</p>
+            {controles && <div className="gestion-context">{controles}</div>}
           </header>
           {mensajeSesion && <p className="gestion-notice gestion-error" role="alert">{mensajeSesion}</p>}
           {children}

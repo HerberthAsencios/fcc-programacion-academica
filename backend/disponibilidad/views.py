@@ -772,6 +772,10 @@ def carga_no_lectiva(request, recopilacion_id):
     ):
         return JsonResponse({"error": AVISO_HORAS_INVESTIGACION}, status=400)
 
+    sin_asignacion = (borrador.carga_no_lectiva_f03 or {}).get("sin_asignacion", ())
+    if formulario.cleaned_data["tipo"] in sin_asignacion:
+        return JsonResponse({"error": "Desmarca el apartado sin actividades asignadas antes de agregar un registro."}, status=409)
+
     registro = borrador.cargas_no_lectivas.create(**formulario.cleaned_data)
     if borrador.carga_no_lectiva_f03 is not None:
         borrador.carga_no_lectiva_f03[registro.tipo].append({

@@ -369,6 +369,78 @@ class DatosDocenteTests(TestCase):
         self.assertEqual(recibida["GESTION"], [asesor, tutor])
         self.assertEqual((recibida["thga"], recibida["thcnl"]), ("0.00", "0.00"))
 
+    def test_apartados_sin_asignacion_se_conservan_en_la_ficha_recibida(self):
+        self.guardar({**self.datos, "dedicacion": "TC"})
+        revision = RevisionFicha.objects.get()
+        self.agregar_opcion_valida(revision)
+        ruta = self.base + "/carga-no-lectiva/f03/"
+        inicial = self.client.get(ruta).json()
+        self.assertNotIn("sin_asignacion", inicial["valores"])
+        valores = {
+            **inicial["valores"],
+            "sin_asignacion": ["GESTION", "INVESTIGACION"],
+            "renacyt": "Sí",
+            "investigador": "Sí",
+            "EXTENSION": [{"actividad": "Proyecto", "rol": "Miembro", "horas": "5"}],
+        }
+        respuesta = self.escribir("put", ruta, {"version": inicial["version"], "valores": valores})
+        self.assertEqual(respuesta.status_code, 200)
+        carga = respuesta.json()["valores"]
+        self.assertEqual(carga["sin_asignacion"], ["INVESTIGACION", "GESTION"])
+        self.assertEqual((carga["thi"], carga["thga"], carga["thcnl"]), ("0.00", "0.00", "5.00"))
+        self.assertEqual((carga["renacyt"], carga["investigador"]), ("Sí", "Sí"))
+        resumen = self.client.get(self.base + "/revision/").json()
+        self.assertEqual(resumen["observaciones"], [])
+        self.assertEqual(resumen["carga_no_lectiva_f03"]["valores"], carga)
+        self.assertEqual(self.escribir("post", self.base + "/envio/", {"numero": revision.numero}).status_code, 200)
+        self.assertEqual(self.escribir("post", self.base + "/nueva-revision/", {}).status_code, 200)
+        copia = self.client.get(ruta).json()
+        self.assertEqual(copia["valores"], carga)
+
+        respuesta = self.escribir("put", ruta, {
+            "version": copia["version"],
+            "valores": {**carga, "sin_asignacion": ["INVESTIGACION"], "thga": "2"},
+        })
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertEqual(respuesta.json()["valores"]["thcnl"], "7.00")
+        recibida = self.client.get(self.base + "/recibida/1/").json()
+        self.assertEqual(recibida["carga_no_lectiva_f03"]["valores"], carga)
+
+        responsable = get_user_model().objects.create_user(username="responsable_sin_asignacion")
+        responsable.user_permissions.add(Permission.objects.get(codename="view_convocado"))
+        self.client.force_login(responsable)
+        consulta = f"/api/gestion/recopilaciones/{self.recopilacion.pk}/convocados/{self.convocado.pk}/recibida/1/"
+        self.assertEqual(self.client.get(consulta).json()["carga_no_lectiva_f03"]["valores"], carga)
+
+    def test_apartados_sin_asignacion_rechazan_datos_contradictorios(self):
+        self.guardar({**self.datos, "dedicacion": "DE"})
+        ruta = self.base + "/carga-no-lectiva/f03/"
+        inicial = self.client.get(ruta).json()
+        valores = inicial["valores"]
+        invalidos = [
+            {**valores, "sin_asignacion": "GESTION"},
+            {**valores, "sin_asignacion": ["OTRO"]},
+            {**valores, "sin_asignacion": ["INVESTIGACION"], "INVESTIGACION": [{"actividad": "Revista"}]},
+            {**valores, "sin_asignacion": ["EXTENSION"], "EXTENSION": [{"actividad": "Proyecto"}]},
+            {**valores, "sin_asignacion": ["GESTION"], "GESTION": [{"cargo": "Cargo directivo"}]},
+            {**valores, "sin_asignacion": ["GESTION"], "thga": "2"},
+        ]
+        for datos in invalidos:
+            with self.subTest(datos=datos):
+                respuesta = self.escribir("put", ruta, {"version": inicial["version"], "valores": datos})
+                self.assertEqual(respuesta.status_code, 400)
+        self.assertEqual(self.client.get(ruta).json(), inicial)
+
+        respuesta = self.escribir("put", ruta, {
+            "version": inicial["version"], "valores": {**valores, "sin_asignacion": ["EXTENSION"]},
+        })
+        self.assertEqual(respuesta.status_code, 200)
+        carga = respuesta.json()["valores"]
+        self.assertEqual((carga["thi"], carga["thga"], carga["thcnl"]), ("", "", "0.00"))
+        registro = {"tipo": "EXTENSION", "actividad": "Proyecto", "horas": "5"}
+        self.assertEqual(self.escribir("post", self.base + "/carga-no-lectiva/", registro).status_code, 409)
+        self.assertEqual(self.client.get(ruta).json()["valores"], carga)
+
     def test_investigacion_exige_horas_enteras_al_guardar_y_enviar(self):
         self.guardar({**self.datos, "dedicacion": "TC"})
         revision = RevisionFicha.objects.get()

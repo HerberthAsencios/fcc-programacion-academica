@@ -121,8 +121,13 @@ def error_tope_cerseu(actividad, numero):
 def validar_carga(datos, extensiones_anteriores=()):
     requeridos = {apartado["id"] for apartado in APARTADOS_CARGA}
     condiciones = {campo["id"]: campo for campo in CONDICIONES_INVESTIGACION}
-    if not isinstance(datos, dict) or not requeridos <= datos.keys() <= requeridos | condiciones.keys() | TOTALES_CARGA:
+    if not isinstance(datos, dict) or not requeridos <= datos.keys() <= requeridos | condiciones.keys() | TOTALES_CARGA | {"sin_asignacion"}:
         raise ValidationError("Envía los apartados de carga no lectiva.")
+    sin_asignacion = datos.get("sin_asignacion", [])
+    if not isinstance(sin_asignacion, list) or any(
+        not isinstance(id_apartado, str) or id_apartado not in requeridos for id_apartado in sin_asignacion
+    ):
+        raise ValidationError("Revisa los apartados declarados sin actividades asignadas.")
     anteriores_sin_rol = [actividad for actividad in extensiones_anteriores if not actividad.get("rol")]
     carga = {}
     for apartado in APARTADOS_CARGA:
@@ -159,12 +164,20 @@ def validar_carga(datos, extensiones_anteriores=()):
                 raise ValidationError("La respuesta Sí o No corresponde a Asesor de tesis o Tutor universitario.")
             if actividad:
                 actividades.append(actividad)
+        if apartado["id"] in sin_asignacion and actividades:
+            raise ValidationError(f"{apartado['titulo']} está marcado sin actividades asignadas y contiene registros.")
         carga[apartado["id"]] = actividades
 
     try:
         carga["thga"] = limpiar_horas(datos.get("thga", ""))
     except ValidationError as error:
         raise ValidationError(f"Horas de gestión administrativa: {error.messages[0]}") from None
+    if "GESTION" in sin_asignacion:
+        if carga["thga"] and Decimal(carga["thga"]) != 0:
+            raise ValidationError("Gestión administrativa está marcada sin actividades asignadas. El THGA debe ser 0.")
+        carga["thga"] = "0.00"
+    if sin_asignacion:
+        carga["sin_asignacion"] = [apartado["id"] for apartado in APARTADOS_CARGA if apartado["id"] in sin_asignacion]
 
     for clave, campo in condiciones.items():
         if clave in datos:
@@ -195,9 +208,14 @@ def sumar_horas(valores):
 
 
 def calcular_totales(carga):
-    thi = sumar_horas(actividad.get("horas") for actividad in carga["INVESTIGACION"])
-    horas_cerseu = [actividad.get("horas") for actividad in carga["EXTENSION"]]
-    return {"thi": thi, "thcnl": sumar_horas([thi, *horas_cerseu, carga["thga"]])}
+    sin_asignacion = carga.get("sin_asignacion", ())
+    thi = "0.00" if "INVESTIGACION" in sin_asignacion else sumar_horas(
+        actividad.get("horas") for actividad in carga["INVESTIGACION"]
+    )
+    horas_cerseu = "0.00" if "EXTENSION" in sin_asignacion else sumar_horas(
+        actividad.get("horas") for actividad in carga["EXTENSION"]
+    )
+    return {"thi": thi, "thcnl": sumar_horas([thi, horas_cerseu, carga["thga"]])}
 
 
 def contenido_carga(revision):

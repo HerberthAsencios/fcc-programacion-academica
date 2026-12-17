@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
+import { RefreshCw } from 'lucide-react'
 import Login from './components/Login.jsx'
 import SessionGate from './components/SessionGate.jsx'
 import DocenteLayout, { SeccionFicha } from './components/DocenteLayout.jsx'
@@ -132,58 +133,6 @@ function AsignaturasYHorario({ convocatoria, dedicacion, onGuardarSeccion, onCam
   )
 }
 
-function RevisionBorrador({
-  convocatoria, revision, seccionesPendientes, ocupado, enviando, mensajeEnvio,
-  onEtapa, onEnviar, onLimpiarMensaje, setRevision,
-}) {
-  const [resumen, setResumen] = useState(null)
-  const [errorCarga, setErrorCarga] = useState('')
-  const [intento, setIntento] = useState(0)
-  const ruta = `/api/disponibilidad/${convocatoria.id}/revision/`
-
-  useEffect(() => {
-    const control = new AbortController()
-    solicitar(ruta, { signal: control.signal })
-      .then((datos) => {
-        if (control.signal.aborted) return
-        setResumen(datos)
-        setRevision((actual) => {
-          if (
-            actual?.numero !== datos.borrador?.numero
-            || !datos.borrador?.actualizada_en
-            || (actual.actualizada_en && actual.actualizada_en >= datos.borrador.actualizada_en)
-          ) return actual
-          return { ...actual, actualizada_en: datos.borrador.actualizada_en }
-        })
-      })
-      .catch((error) => {
-        if (error.name !== 'AbortError') setErrorCarga(error.message)
-      })
-    return () => control.abort()
-  }, [ruta, intento, setRevision])
-
-  return (
-    <RevisionEnvio
-      resumen={resumen}
-      errorCarga={errorCarga}
-      campos={campos}
-      numeroRevision={revision.numero}
-      seccionesPendientes={seccionesPendientes}
-      ocupado={ocupado}
-      enviando={enviando}
-      mensajeEnvio={mensajeEnvio}
-      onEtapa={onEtapa}
-      onEnviar={onEnviar}
-      onActualizar={() => {
-        setResumen(null)
-        setErrorCarga('')
-        onLimpiarMensaje()
-        setIntento((actual) => actual + 1)
-      }}
-    />
-  )
-}
-
 function ConsultaRecibida({ convocatoria, numero }) {
   const [ficha, setFicha] = useState(null)
   const [errorCarga, setErrorCarga] = useState('')
@@ -226,6 +175,8 @@ function Ficha({ convocatoria, convocatorias, onRecopilacion, csrfToken, onCerra
   const [guardando, setGuardando] = useState(false)
   const [guardadosPendientes, setGuardadosPendientes] = useState(0)
   const [cambiosGuardados, setCambiosGuardados] = useState(0)
+  const [resultadoRevision, setResultadoRevision] = useState(null)
+  const [intentoRevision, setIntentoRevision] = useState(0)
   const [hayCambiosAsignaturas, setHayCambiosAsignaturas] = useState(false)
   const [hayCambiosHorario, setHayCambiosHorario] = useState(false)
   const [hayCambiosCarga, setHayCambiosCarga] = useState(false)
@@ -240,6 +191,7 @@ function Ficha({ convocatoria, convocatorias, onRecopilacion, csrfToken, onCerra
   const rutaBase = `/api/disponibilidad/${convocatoria.id}`
   const rutaBorrador = `${rutaBase}/borrador/`
   const rutaEnvio = `${rutaBase}/envio/`
+  const rutaRevision = `${rutaBase}/revision/`
   const abierta = convocatoria.estado === 'ABIERTA'
   const ocupado = guardando || guardadosPendientes > 0 || enviando || preparando
   const viendoRecibida = Boolean(enviada && (!identidad || verRecibida))
@@ -253,6 +205,10 @@ function Ficha({ convocatoria, convocatorias, onRecopilacion, csrfToken, onCerra
     hayCambiosCarga && 'carga',
   ].filter(Boolean)
   const aplicaCarga = ['TC', 'DE'].includes(identidad?.dedicacion)
+  const marcaRevision = identidad ? `${identidad.numero}-${identidad.actualizada_en}-${cambiosGuardados}-${intentoRevision}` : null
+  const revisionActual = resultadoRevision?.marca === marcaRevision ? resultadoRevision : null
+  const resumen = revisionActual?.resumen ?? null
+  const observaciones = resumen?.borrador && resumen.borrador.numero === identidad?.numero ? resumen.observaciones : []
 
   useEffect(() => {
     const control = new AbortController()
@@ -275,6 +231,25 @@ function Ficha({ convocatoria, convocatorias, onRecopilacion, csrfToken, onCerra
   }, [rutaBorrador, rutaEnvio, convocatoria.id])
 
   useEffect(() => {
+    if (!marcaRevision) return
+    const control = new AbortController()
+    solicitar(rutaRevision, { signal: control.signal })
+      .then((datos) => {
+        if (control.signal.aborted) return
+        setResultadoRevision({ marca: marcaRevision, resumen: datos })
+        setIdentidad((actual) => {
+          const fecha = datos.borrador?.actualizada_en
+          if (!actual || actual.numero !== datos.borrador?.numero || !fecha || actual.actualizada_en >= fecha) return actual
+          return { ...actual, actualizada_en: fecha }
+        })
+      })
+      .catch((error) => {
+        if (error.name !== 'AbortError') setResultadoRevision({ marca: marcaRevision, error: error.message })
+      })
+    return () => control.abort()
+  }, [rutaRevision, marcaRevision])
+
+  useLayoutEffect(() => {
     if (!formularioVisible || !destino) return
     const titulo = document.getElementById(`ficha-seccion-${destino.paso}`)
     titulo?.focus({ preventScroll: true })
@@ -384,7 +359,9 @@ function Ficha({ convocatoria, convocatorias, onRecopilacion, csrfToken, onCerra
       revision={identidad}
       enviada={enviada}
       recibidaVisible={viendoRecibida}
-      hayCambios={seccionesPendientes.length > 0}
+      seccionesPendientes={seccionesPendientes}
+      observaciones={observaciones}
+      guardando={guardando || guardadosPendientes > 0}
       ocupado={ocupado}
       onCerrar={onCerrar}
       cerrando={cerrando}
@@ -501,18 +478,21 @@ function Ficha({ convocatoria, convocatorias, onRecopilacion, csrfToken, onCerra
                   )}
                 </div>
                 <SeccionFicha id="revision">
-                  <RevisionBorrador
-                    key={`${identidad.numero}-${identidad.actualizada_en}-${cambiosGuardados}`}
-                    convocatoria={convocatoria}
-                    revision={identidad}
+                  <RevisionEnvio
+                    resumen={resumen}
+                    errorCarga={revisionActual?.error}
+                    campos={campos}
+                    numeroRevision={identidad.numero}
                     seccionesPendientes={seccionesPendientes}
                     ocupado={ocupado}
                     enviando={enviando}
                     mensajeEnvio={mensajeEnvio}
                     onEtapa={irASeccion}
                     onEnviar={enviarFicha}
-                    onLimpiarMensaje={() => setMensajeEnvio('')}
-                    setRevision={setIdentidad}
+                    onActualizar={() => {
+                      setMensajeEnvio('')
+                      setIntentoRevision((actual) => actual + 1)
+                    }}
                   />
                 </SeccionFicha>
               </>
@@ -1008,6 +988,9 @@ function SeguimientoGestion({ recopilaciones, puedeCambiarEstado, csrfToken, onC
     ABIERTA: 'Los docentes convocados pueden guardar y enviar sus fichas. El cierre bloquea sus modificaciones.',
     CERRADA: 'La edición docente está cerrada. Las fichas enviadas siguen disponibles para consulta.',
   }[datos?.estado]
+  const etiquetaEstado = {
+    PREPARACION: 'En preparación', ABIERTA: 'Abierta', CERRADA: 'Cerrada',
+  }[datos?.estado]
 
   return (
     <ResponsableLayout
@@ -1021,16 +1004,48 @@ function SeguimientoGestion({ recopilaciones, puedeCambiarEstado, csrfToken, onC
       mensajeSesion={mensajeSesion}
       controles={recopilaciones.length > 0 && (
         <>
-          <label>Recopilación
-            <select value={recopilacionId} onChange={cambiarRecopilacion} disabled={cambiando || preparando}>
+          <div className="gestion-periodo">
+            <label htmlFor="gestion-periodo">Periodo</label>
+            <select id="gestion-periodo" value={recopilacionId} onChange={cambiarRecopilacion} disabled={cambiando || preparando}>
               {recopilaciones.map(({ id, periodo }) => <option key={id} value={id}>{periodo}</option>)}
             </select>
-          </label>
-          {datos && <span className={`gestion-badge ${datos.estado === 'ABIERTA' ? 'gestion-badge-open' : ''}`}>{datos.estado}</span>}
-          <button type="button" onClick={actualizarSeguimiento} disabled={cambiando || preparando}>Actualizar seguimiento</button>
+          </div>
+          {datos && <span className={`gestion-badge ${datos.estado === 'ABIERTA' ? 'gestion-badge-open' : ''}`}>{etiquetaEstado}</span>}
+          <button className="gestion-icon-button" type="button" onClick={actualizarSeguimiento} disabled={cambiando || preparando} aria-label="Actualizar seguimiento" title="Actualizar seguimiento">
+            <RefreshCw size={18} aria-hidden="true" />
+          </button>
         </>
       )}
     >
+      {recopilaciones.length > 0 && (
+        <div hidden={vistaActual !== 'seguimiento'}>
+          <ConsultaFichasResponsable key={recopilacionId} recopilacionId={recopilacionId} datos={datos} campos={campos} onConsultar={solicitar}>
+            {datos && (
+              <details className="gestion-card gestion-estado">
+                <summary>Estado de la recopilación</summary>
+                <div className="gestion-state-row">
+                  <div className="gestion-state-copy"><p>{descripcionEstado}</p></div>
+                  {puedeCambiarEstado && accionActual && (
+                    <form className="gestion-state-form" onSubmit={cambiarEstado}>
+                      <fieldset disabled={cambiando || preparando}>
+                        {accionActual.codigo === 'REABRIR' && (
+                          <label>Motivo de reapertura
+                            <textarea required value={motivo} onChange={(evento) => setMotivo(evento.target.value)} />
+                          </label>
+                        )}
+                        <button className="gestion-primary" type="submit" disabled={accionActual.codigo === 'REABRIR' && !motivo.trim()}>
+                          {cambiando ? 'Guardando…' : accionActual.texto}
+                        </button>
+                      </fieldset>
+                      <p role="status">{mensajeEstado}</p>
+                    </form>
+                  )}
+                </div>
+              </details>
+            )}
+          </ConsultaFichasResponsable>
+        </div>
+      )}
       {recopilaciones.length === 0 ? (
         vista !== 'preparacion' && <p className="gestion-notice">Aún no hay recopilaciones registradas.</p>
       ) : datos === null ? (
@@ -1040,37 +1055,6 @@ function SeguimientoGestion({ recopilaciones, puedeCambiarEstado, csrfToken, onC
         </div>
       ) : (
         <>
-          <dl className="gestion-summary" aria-label="Resumen de recepción">
-            <div><dt>Convocados</dt><dd>{datos.total}</dd></div>
-            <div><dt>Fichas recibidas</dt><dd className="gestion-count-received">{datos.recibidas}</dd></div>
-            <div><dt>Pendientes</dt><dd className="gestion-count-pending">{datos.pendientes}</dd></div>
-          </dl>
-
-          <div hidden={vistaActual !== 'seguimiento'}>
-            <section className="gestion-card gestion-state-row" aria-labelledby="gestion-estado">
-              <div className="gestion-state-copy">
-                <h2 id="gestion-estado">Estado de la recopilación</h2>
-                <p>{descripcionEstado}</p>
-              </div>
-              {puedeCambiarEstado && accionActual && (
-                <form className="gestion-state-form" onSubmit={cambiarEstado}>
-                  <fieldset disabled={cambiando || preparando}>
-                    {accionActual.codigo === 'REABRIR' && (
-                      <label>Motivo de reapertura
-                        <textarea required value={motivo} onChange={(evento) => setMotivo(evento.target.value)} />
-                      </label>
-                    )}
-                    <button className="gestion-primary" type="submit" disabled={accionActual.codigo === 'REABRIR' && !motivo.trim()}>
-                      {cambiando ? 'Guardando…' : accionActual.texto}
-                    </button>
-                  </fieldset>
-                  <p role="status">{mensajeEstado}</p>
-                </form>
-              )}
-            </section>
-
-          </div>
-
           <div hidden={vistaActual !== 'historial'}>
             <HistorialRecopilacion eventos={historial} error={errorHistorial} onActualizar={actualizarSeguimiento} />
           </div>
@@ -1086,11 +1070,6 @@ function SeguimientoGestion({ recopilaciones, puedeCambiarEstado, csrfToken, onC
             </div>
           )}
         </>
-      )}
-      {recopilaciones.length > 0 && (
-        <div hidden={vistaActual !== 'seguimiento'}>
-          <ConsultaFichasResponsable key={recopilacionId} recopilacionId={recopilacionId} datos={datos} campos={campos} onConsultar={solicitar} />
-        </div>
       )}
       <div hidden={vistaActual !== 'preparacion'}>
         <PreparacionResponsable recopilacionId={recopilacionId} puedePreparar={puedeCambiarEstado}

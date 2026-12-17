@@ -2,9 +2,10 @@
 
 .gestion-page {
   --gestion-guinda: #6b001f;
-  --gestion-texto: #28272b;
-  --gestion-secundario: #66616a;
-  --gestion-borde: #e2dfe4;
+  --gestion-texto: #28232a;
+  --gestion-secundario: #615963;
+  --gestion-borde: #e8e1e4;
+  --gestion-sombra: 0 2px 6px #32141907;
   --fcc-guinda: var(--gestion-guinda);
   --fcc-texto: var(--gestion-texto);
   --fcc-secundario: var(--gestion-secundario);
@@ -12,7 +13,9 @@
   width: 100%;
   min-height: 100vh;
   min-height: 100svh;
-  background: #f7f6f4;
+  display: flex;
+  flex-direction: column;
+  background: #f7f5f3;
   color: var(--gestion-texto);
   color-scheme: light;
   font-family: 'FCC Roboto', Arial, sans-serif;
@@ -32,6 +35,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   min-height: 44px;
   padding: 10px 16px;
   border: 1px solid #c9c2c6;
@@ -52,20 +56,30 @@
 .gestion-page .gestion-logout { color: white; border-color: #ffffff66; background: transparent; white-space: nowrap; }
 .gestion-page .gestion-logout:hover:not(:disabled) { color: white; border-color: white; background: #ffffff18; }
 
-.gestion-workspace { display: grid; grid-template-columns: 212px minmax(0, 1fr); gap: 40px; max-width: 1440px; margin: 0 auto; padding: 40px 48px 56px; }
-.gestion-sidebar { position: sticky; top: 24px; align-self: start; }
-.gestion-area { color: var(--gestion-secundario); font-size: 12px; }
-.gestion-sidebar-title { margin-top: 8px !important; font-size: 20px; font-weight: 600; line-height: 1.4; }
-.gestion-sidebar nav { display: grid; gap: 8px; margin-top: 28px; }
-.gestion-page .gestion-sidebar button { width: 100%; justify-content: flex-start; padding: 13px 14px; text-align: left; background: transparent; border-color: transparent; color: var(--gestion-secundario); }
-.gestion-page .gestion-sidebar button[aria-current='page'] { background: #f1e5e9; color: var(--gestion-guinda); border-color: #e6d1d8; font-weight: 600; }
+.gestion-page .gestion-icon-button { width: 44px; flex: 0 0 44px; padding: 0; }
+.gestion-page .institutional-header { background: linear-gradient(98deg, #530019, #78082a); border-bottom-width: 3px; }
+.gestion-page .institutional-header-inner { min-height: 76px; padding: 12px 40px; gap: 20px; }
+.gestion-page .institutional-logo { width: 128px; }
+.gestion-page .institutional-faculty { padding-left: 20px; }
+.gestion-page .institutional-faculty p { font-size: 16px; line-height: 1.3; }
+.gestion-page .institutional-faculty span { font-size: 12px; }
+
+.gestion-workspace { display: grid; grid-template-columns: 224px minmax(0, 1fr); gap: 28px; flex: 1; width: 100%; max-width: 1440px; margin: 0 auto; padding: 32px 40px 48px; }
+.gestion-sidebar { position: sticky; top: 24px; align-self: start; padding: 12px; border: 1px solid var(--gestion-borde); border-radius: 14px; background: white; box-shadow: var(--gestion-sombra); }
+.gestion-page .gestion-sidebar-title { padding: 10px 10px 14px; font-size: 15px; font-weight: 700; line-height: 1.35; }
+.gestion-sidebar nav { display: grid; gap: 4px; }
+.gestion-page .gestion-sidebar button { position: relative; width: 100%; justify-content: flex-start; gap: 11px; padding: 10px 12px; text-align: left; background: transparent; border-color: transparent; border-radius: 8px; color: var(--gestion-secundario); }
+.gestion-page .gestion-sidebar button:hover { background: #f8f2f4; color: var(--gestion-guinda); }
+.gestion-page .gestion-sidebar button[aria-current='page'] { background: #f4e7ec; color: var(--gestion-guinda); font-weight: 700; }
+.gestion-sidebar button[aria-current='page']::before { position: absolute; inset: 9px auto 9px -1px; width: 3px; border-radius: 3px; background: var(--gestion-guinda); content: ''; }
+.gestion-sidebar svg { flex-shrink: 0; }
 .gestion-content { min-width: 0; }
-.gestion-context { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; padding-bottom: 24px; border-bottom: 1px solid var(--gestion-borde); }
-.gestion-context label { flex: 1 1 240px; max-width: 460px; }
-.gestion-context > button { margin-left: auto; }
-.gestion-heading { margin: 28px 0 24px; }
-.gestion-heading h1 { font-size: 30px; font-weight: 600; line-height: 1.25; letter-spacing: -0.5px; }
-.gestion-heading p { margin-top: 10px; font-size: 14px; color: var(--gestion-secundario); }
+.gestion-heading { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 20px; margin-bottom: 24px; }
+.gestion-heading h1 { margin-bottom: 3px; font-size: 34px; font-weight: 700; line-height: 1.17; letter-spacing: -0.8px; }
+.gestion-context { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.gestion-periodo { min-width: 136px; }
+.gestion-context .gestion-badge { min-height: 32px; margin-bottom: 6px; }
+.gestion-context .gestion-badge::before { width: 6px; height: 6px; border-radius: 50%; background: currentColor; content: ''; }
 .gestion-page label { display: block; font-size: 13px; font-weight: 500; }
 .gestion-page input, .gestion-page select, .gestion-page textarea { display: block; min-width: 0; max-width: 100%; width: 100%; min-height: 44px; margin-top: 7px; padding: 10px 12px; border: 1px solid #bdb7c0; border-radius: 5px; background: white; color: var(--gestion-texto); font: inherit; font-size: 14px; }
 .gestion-page select { text-overflow: ellipsis; }
@@ -74,19 +88,31 @@
 .gestion-page fieldset:disabled select, .gestion-page fieldset:disabled textarea { background: #f5f4f6; }
 .gestion-page h2 { font-size: 18px; font-weight: 600; line-height: 1.4; }
 .gestion-page h3 { font-size: 16px; font-weight: 600; line-height: 1.4; }
-.gestion-card { padding: 24px; margin-bottom: 24px; border: 1px solid var(--gestion-borde); border-radius: 8px; background: white; }
+.gestion-card { padding: 24px; margin-bottom: 20px; border: 1px solid var(--gestion-borde); border-radius: 14px; background: white; box-shadow: var(--gestion-sombra); }
 .gestion-card-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 20px; }
 .gestion-card-header p { margin-top: 6px; font-size: 13px; color: var(--gestion-secundario); }
-.gestion-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0 0 24px; }
-.gestion-summary > div { padding: 20px 22px; background: white; border: 1px solid var(--gestion-borde); border-radius: 8px; }
-.gestion-summary dt { color: var(--gestion-secundario); font-size: 13px; }
-.gestion-summary dd { margin: 8px 0 0; font-size: 32px; font-weight: 600; line-height: 1.2; }
-.gestion-summary .gestion-count-received { color: #285c3c; }
-.gestion-summary .gestion-count-pending { color: #8b5b0e; }
-.gestion-state-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; }
+.gestion-recepcion { margin-bottom: 20px; }
+.gestion-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.gestion-page .gestion-metrica { --metrica-color: var(--gestion-guinda); --metrica-fondo: #f5e8ed; position: relative; justify-content: flex-start; align-items: flex-start; gap: 14px; min-width: 0; padding: 18px; border: 1px solid var(--gestion-borde); border-radius: 12px; color: var(--gestion-texto); text-align: left; box-shadow: var(--gestion-sombra); }
+.gestion-page .gestion-metrica[data-estado='RECIBIDA'] { --metrica-color: #276348; --metrica-fondo: #e9f4ed; }
+.gestion-page .gestion-metrica[data-estado='PENDIENTE'] { --metrica-color: #80520c; --metrica-fondo: #faf0dc; }
+.gestion-page .gestion-metrica:hover:not(:disabled) { border-color: var(--metrica-color); background: white; }
+.gestion-page .gestion-metrica[aria-pressed='true'] { border-color: var(--metrica-color); box-shadow: inset 0 -2px var(--metrica-color); }
+.gestion-metrica-icono { display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; border-radius: 10px; background: var(--metrica-fondo); color: var(--metrica-color); }
+.gestion-metrica-texto { display: grid; gap: 4px; color: var(--gestion-secundario); font-size: 13px; }
+.gestion-metrica-texto strong { color: var(--gestion-texto); font-size: 34px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.gestion-metrica-flecha { margin-left: auto; flex-shrink: 0; color: var(--metrica-color); }
+.gestion-avance { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 16px; margin-top: 12px; padding: 13px 17px 15px; border: 1px solid var(--gestion-borde); border-radius: 12px; background: white; }
+.gestion-avance strong { color: #276348; font-size: 15px; font-variant-numeric: tabular-nums; }
+.gestion-avance progress { grid-column: 1 / -1; appearance: none; width: 100%; height: 7px; overflow: hidden; border: 0; border-radius: 9px; background: #e9ebe8; accent-color: #387d58; }
+.gestion-avance progress::-webkit-progress-bar { background: #e9ebe8; }
+.gestion-avance progress::-webkit-progress-value { border-radius: 9px; background: #387d58; }
+.gestion-avance progress::-moz-progress-bar { border-radius: 9px; background: #387d58; }
+.gestion-card.gestion-estado { padding: 12px 17px; }
+.gestion-estado summary { color: var(--gestion-guinda); font-size: 13px; font-weight: 600; cursor: pointer; }
+.gestion-state-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--gestion-borde); }
 .gestion-state-copy { flex: 1 1 280px; max-width: 540px; }
-.gestion-state-copy p { margin-top: 10px; color: var(--gestion-secundario); font-size: 13px; }
-.gestion-state-copy h2 { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.gestion-state-copy p { color: var(--gestion-secundario); font-size: 13px; }
 .gestion-state-form { flex: 0 0 auto; max-width: 420px; margin-left: auto; }
 .gestion-state-row:has(textarea) .gestion-state-form { flex-basis: 100%; max-width: none; margin-left: 0; }
 .gestion-state-form button { margin-top: 12px; }
@@ -128,14 +154,22 @@
 .gestion-filters > label:first-child { flex: 1 1 230px; }
 .gestion-filters > label:nth-child(2) { flex: 1 1 170px; }
 .gestion-filter-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.gestion-campo-busqueda { position: relative; display: block; }
+.gestion-campo-busqueda svg { position: absolute; top: 50%; left: 13px; transform: translateY(-50%); color: var(--gestion-secundario); pointer-events: none; }
+.gestion-page .gestion-campo-busqueda input { padding-left: 38px; }
 .gestion-results, .gestion-filter-note { margin: 0 0 18px !important; color: var(--gestion-secundario); font-size: 13px; }
 .gestion-filter-note { padding: 12px; background: #fbf4e6; border-radius: 5px; color: #80540c; }
 .gestion-muted { color: var(--gestion-secundario); font-size: 12px; }
 .gestion-docentes button { white-space: nowrap; }
 .gestion-docentes td:nth-child(2) { min-width: 135px; }
-.gestion-detail-heading { margin-bottom: 24px; }
-.gestion-detail-heading h2 { margin-top: 20px; font-size: 23px; }
-.gestion-detail-heading p { margin-top: 8px; color: var(--gestion-secundario); }
+.gestion-listado th { background: #f7f4f5; }
+.gestion-listado td { vertical-align: middle; }
+.gestion-listado tbody tr:hover { background: #fdf9fa; }
+.gestion-page .gestion-detalle { inset: 0 0 0 auto; width: min(680px, 100%); max-width: none; height: 100%; max-height: none; margin: 0; padding: 0 24px 24px; overflow: auto; overscroll-behavior: contain; border: 0; border-left: 1px solid var(--gestion-borde); background: #f7f5f3; color: inherit; box-shadow: -12px 0 30px #2d0c1726; }
+.gestion-detalle::backdrop { background: #24141e59; }
+.gestion-detail-heading { position: sticky; top: 0; z-index: 1; display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin: 0 -24px 20px; padding: 22px 24px; border-bottom: 1px solid var(--gestion-borde); background: white; }
+.gestion-detail-heading h2 { font-size: 24px; line-height: 1.2; }
+.gestion-detail-heading p { margin-top: 7px; color: var(--gestion-secundario); }
 .gestion-receipt { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-bottom: 24px; padding: 16px 20px; border: 1px solid #cfe1d4; border-radius: 6px; background: #edf5ef; color: #285c3c; font-size: 13px; }
 .gestion-detalle .docente-card { padding: 24px; margin-bottom: 24px; border: 1px solid var(--gestion-borde); border-radius: 8px; background: white; }
 .gestion-detalle .revision-course h3 { margin-top: 6px; }
@@ -157,30 +191,43 @@
 .gestion-page input[aria-invalid='true'], .gestion-page select[aria-invalid='true'] { border-color: #8c2435; }
 
 @media (max-width: 1100px) {
-  .gestion-workspace { grid-template-columns: 190px minmax(0, 1fr); padding: 32px; gap: 28px; }
+  .gestion-workspace { grid-template-columns: 190px minmax(0, 1fr); padding: 28px; gap: 24px; }
+  .gestion-page .institutional-header-inner { padding-inline: 28px; }
   .gestion-state-row { align-items: flex-start; }
 }
 @media (max-width: 950px) {
-  .gestion-workspace { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-  .gestion-sidebar { position: static; }
+  .gestion-workspace { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 22px; }
+  .gestion-sidebar { position: static; padding: 6px; }
   .gestion-sidebar-title { display: none; }
-  .gestion-sidebar nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-  .gestion-page .gestion-sidebar button { width: auto; }
-  .gestion-context { padding-bottom: 20px; }
+  .gestion-sidebar nav { display: flex; flex-wrap: wrap; gap: 6px; }
+  .gestion-page .gestion-sidebar button { flex: 1 1 auto; width: auto; justify-content: center; }
+  .gestion-sidebar button[aria-current='page']::before { inset: auto 12px -1px; width: auto; height: 2px; }
 }
 @media (max-width: 600px) {
-  .gestion-workspace { padding: 24px 20px 36px; }
-  .gestion-sidebar nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-  .gestion-page .gestion-sidebar button { padding: 10px; font-size: 12px; }
-  .gestion-context { gap: 12px; }
-  .gestion-context label { flex-basis: 100%; max-width: none; }
-  .gestion-context > button { margin-left: 0; }
-  .gestion-heading h1 { font-size: 26px; }
-  .gestion-summary { gap: 8px; }
-  .gestion-summary > div { padding: 14px 10px; }
-  .gestion-summary dt { font-size: 11px; }
-  .gestion-summary dd { font-size: 27px; }
-  .gestion-card { padding: 20px; }
+  .gestion-page .institutional-header-inner { display: grid; grid-template-columns: 86px minmax(0, 1fr) auto; min-height: 62px; gap: 9px; padding: 8px 14px; }
+  .gestion-page .institutional-logo { width: 86px; }
+  .gestion-page .institutional-faculty { padding-left: 8px; }
+  .gestion-page .institutional-faculty p { font-size: 12px; }
+  .gestion-page .institutional-faculty span, .gestion-logout svg { display: none; }
+  .gestion-page .institutional-actions { width: auto; }
+  .gestion-page .gestion-logout { padding-inline: 8px; font-size: 11px; }
+  .gestion-workspace { gap: 18px; padding: 16px 16px 30px; }
+  .gestion-sidebar nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 4px; }
+  .gestion-page .gestion-sidebar button { flex-direction: column; gap: 5px; padding: 8px 2px; font-size: 11px; line-height: 1.2; text-align: center; }
+  .gestion-heading { align-items: stretch; flex-direction: column; gap: 10px; margin-bottom: 15px; }
+  .gestion-heading h1 { font-size: 27px; }
+  .gestion-context { gap: 8px; }
+  .gestion-periodo { flex: 1 1 96px; min-width: 96px; }
+  .gestion-summary { gap: 7px; }
+  .gestion-page .gestion-metrica { flex-direction: column; gap: 8px; padding: 10px 9px; }
+  .gestion-metrica-icono { width: 33px; height: 33px; border-radius: 8px; }
+  .gestion-metrica-icono svg { width: 17px; height: 17px; }
+  .gestion-metrica-texto { gap: 3px; font-size: 11px; }
+  .gestion-metrica-texto strong { font-size: 26px; }
+  .gestion-metrica-flecha { position: absolute; top: 10px; right: 9px; width: 13px; }
+  .gestion-card { padding: 16px; }
+  .gestion-page .gestion-detalle { padding-inline: 16px; border: 0; }
+  .gestion-detail-heading { margin-inline: -16px; padding: 16px; }
   .gestion-detalle .docente-card { padding: 20px; }
   .gestion-prep-fields { grid-template-columns: minmax(0, 1fr); }
   .gestion-filters > label, .gestion-filters > label:first-child, .gestion-filters > label:nth-child(2) { flex-basis: 100%; }

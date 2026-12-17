@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from 'react'
+import { Check } from 'lucide-react'
 import './CargaNoLectiva.css'
 
 const etiquetaTotal = {
@@ -27,6 +28,24 @@ function formatearHorasInvestigacion(horas) {
 
 function TotalHoras({ etiqueta, horas }) {
   return <p className="carga-f03-declarado">{etiqueta} <output aria-label={etiqueta}>{horas ? `${horas} h` : '—'}</output></p>
+}
+
+function CabeceraApartado({ id, titulo, total, abierta, sinAsignacion, onAsignacion }) {
+  return (
+    <>
+      <div className="carga-f03-cabecera">
+        <h3 id={`carga-f03-${id}`}>{titulo}</h3>
+        {total}
+      </div>
+      {abierta ? (
+        <button className="carga-f03-sin-asignacion" type="button" aria-pressed={sinAsignacion}
+          aria-label={`No tengo actividades asignadas en ${titulo}`} onClick={() => onAsignacion(id)}>
+          {sinAsignacion && <Check size={16} aria-hidden="true" />}
+          No tengo actividades asignadas
+        </button>
+      ) : sinAsignacion && <p className="carga-f03-sin-asignacion-texto">Sin actividades asignadas.</p>}
+    </>
+  )
 }
 
 function CampoCarga({ campo, valor, onChange, clase, obligatorio, ayuda }) {
@@ -112,13 +131,13 @@ function ActividadConRol({ campos, actividad, numero, tipo, nombreRegistro, tope
   )
 }
 
-function ApartadoConRol({ apartado, valores, abierta, total, onCambiar }) {
+function ApartadoConRol({ apartado, valores, abierta, total, sinAsignacion, onAsignacion, onCambiar }) {
   const { id, titulo, campos, condiciones = [], topes_horas } = apartado
   const tipo = id === 'INVESTIGACION' ? 'investigacion' : 'cerseu'
   const nombreRegistro = id === 'INVESTIGACION' ? 'investigación' : 'proyecto'
   const camposPorId = Object.fromEntries(campos.map((campo) => [campo.id, campo]))
   const registradas = valores[id]
-  const filas = abierta && registradas.length === 0 ? [{}] : registradas
+  const filas = sinAsignacion ? [] : abierta && registradas.length === 0 ? [{}] : registradas
   const respuestasDistintas = condiciones.some(({ id: clave }) => !valores[clave]
     && new Set(registradas.map((fila) => fila[clave]).filter(Boolean)).size > 1)
   const preguntas = condiciones.length > 0 && <div className="carga-f03-condiciones">
@@ -129,10 +148,7 @@ function ApartadoConRol({ apartado, valores, abierta, total, onCambiar }) {
 
   return (
     <section className="docente-card" aria-labelledby={`carga-f03-${id}`}>
-      <div className="carga-f03-cabecera">
-        <h3 id={`carga-f03-${id}`}>{titulo}</h3>
-        {total}
-      </div>
+      <CabeceraApartado id={id} titulo={titulo} total={total} abierta={abierta} sinAsignacion={sinAsignacion} onAsignacion={onAsignacion} />
       {filas.map((actividad, indice) => (
         <ActividadConRol
           key={indice}
@@ -149,7 +165,7 @@ function ApartadoConRol({ apartado, valores, abierta, total, onCambiar }) {
         </ActividadConRol>
       ))}
       {filas.length === 0 && preguntas}
-      {abierta && <button type="button" className="carga-f03-agregar" onClick={() => onCambiar(id, [...filas, {}])}>Agregar {nombreRegistro}</button>}
+      {abierta && !sinAsignacion && <button type="button" className="carga-f03-agregar" onClick={() => onCambiar(id, [...filas, {}])}>Agregar {nombreRegistro}</button>}
     </section>
   )
 }
@@ -181,7 +197,7 @@ function RegistroGestion({ campos, fila, titulo, mostrarCargo, respuestaBinaria,
   )
 }
 
-function GestionAdministrativa({ apartado, filas, abierta, total, horas, onHoras, onCambiar }) {
+function GestionAdministrativa({ apartado, filas, abierta, total, horas, sinAsignacion, onAsignacion, onHoras, onCambiar }) {
   const { id, titulo, grupos } = apartado
   const campos = Object.fromEntries(apartado.campos.map((campo) => [campo.id, campo]))
   const registros = filas.map((fila, indice) => ({ fila, indice }))
@@ -202,31 +218,30 @@ function GestionAdministrativa({ apartado, filas, abierta, total, horas, onHoras
 
   return (
     <section className="docente-card" aria-labelledby={`carga-f03-${id}`}>
-      <div className="carga-f03-cabecera">
-        <h3 id={`carga-f03-${id}`}>{titulo}</h3>
-        {total}
-      </div>
-      {grupos.map((grupo) => (
-        <div key={grupo.cargos[0]} className="carga-f03-gestion-grupo">
-          {grupo.titulo && <h4>{grupo.numero} {grupo.titulo}</h4>}
-          {grupo.cargos.map((cargo) => {
-            const etiqueta = nombresGestion[cargo] ?? cargo
-            const nombre = grupo.titulo ? etiqueta : `${grupo.numero} ${etiqueta}`
-            const asignados = registros.filter(({ fila }) => fila.cargo === cargo)
-            const visibles = asignados.length ? asignados : [{ fila: {} }]
-            return <div key={cargo} className="carga-f03-gestion-cargo">
-              {visibles.map((dato, indice) => registro(dato, indice === 0 ? nombre : `${nombre} ${indice + 1}`, cargo, grupo.respuesta_binaria))}
-              {abierta && grupo.titulo && asignados.length > 0 && <button type="button" aria-label={`Agregar otro registro de ${etiqueta}`}
-                onClick={() => onCambiar([...filas, { cargo }])}>Agregar otro registro</button>}
-            </div>
-          })}
+      <CabeceraApartado id={id} titulo={titulo} total={total} abierta={abierta} sinAsignacion={sinAsignacion} onAsignacion={onAsignacion} />
+      {!sinAsignacion && <>
+        {grupos.map((grupo) => (
+          <div key={grupo.cargos[0]} className="carga-f03-gestion-grupo">
+            {grupo.titulo && <h4>{grupo.numero} {grupo.titulo}</h4>}
+            {grupo.cargos.map((cargo) => {
+              const etiqueta = nombresGestion[cargo] ?? cargo
+              const nombre = grupo.titulo ? etiqueta : `${grupo.numero} ${etiqueta}`
+              const asignados = registros.filter(({ fila }) => fila.cargo === cargo)
+              const visibles = asignados.length ? asignados : [{ fila: {} }]
+              return <div key={cargo} className="carga-f03-gestion-cargo">
+                {visibles.map((dato, indice) => registro(dato, indice === 0 ? nombre : `${nombre} ${indice + 1}`, cargo, grupo.respuesta_binaria))}
+                {abierta && grupo.titulo && asignados.length > 0 && <button type="button" aria-label={`Agregar otro registro de ${etiqueta}`}
+                  onClick={() => onCambiar([...filas, { cargo }])}>Agregar otro registro</button>}
+              </div>
+            })}
+          </div>
+        ))}
+        {sinCargo.map((dato, indice) => registro(dato, `Actividad sin clasificar ${indice + 1}`))}
+        <div className="carga-f03-gestion-horas">
+          <CampoCarga campo={{ ...campos.horas, titulo: 'Horas de gestión administrativa' }} valor={horas} onChange={onHoras}
+            obligatorio ayuda="Obligatorio para enviar. Ingresa 0 si no registras horas." />
         </div>
-      ))}
-      {sinCargo.map((dato, indice) => registro(dato, `Actividad sin clasificar ${indice + 1}`))}
-      <div className="carga-f03-gestion-horas">
-        <CampoCarga campo={{ ...campos.horas, titulo: 'Horas de gestión administrativa' }} valor={horas} onChange={onHoras}
-          obligatorio ayuda="Obligatorio para enviar. Ingresa 0 si no registras horas." />
-      </div>
+      </>}
     </section>
   )
 }
@@ -235,12 +250,16 @@ export default function CargaNoLectiva({ convocatoria, onConsultar, onGuardar, o
   const ruta = `/api/disponibilidad/${convocatoria.id}/carga-no-lectiva/f03/`
   const [guardado, setGuardado] = useState(null)
   const [valores, setValores] = useState(null)
+  const [sinAsignacion, setSinAsignacion] = useState([])
   const [intento, setIntento] = useState(0)
   const [error, setError] = useState('')
   const [mensaje, setMensaje] = useState('')
   const [guardando, setGuardando] = useState(false)
   const abierta = convocatoria.estado === 'ABIERTA'
-  const hayCambios = guardado !== null && valores !== guardado.valores
+  const apartadosGuardados = guardado?.valores.sin_asignacion ?? []
+  const cambioAsignacion = sinAsignacion.length !== apartadosGuardados.length
+    || sinAsignacion.some((id) => !apartadosGuardados.includes(id))
+  const hayCambios = guardado !== null && (valores !== guardado.valores || cambioAsignacion)
 
   useEffect(() => {
     const control = new AbortController()
@@ -248,6 +267,7 @@ export default function CargaNoLectiva({ convocatoria, onConsultar, onGuardar, o
       if (control.signal.aborted) return
       setGuardado(carga)
       setValores(carga.valores)
+      setSinAsignacion(carga.valores.sin_asignacion ?? [])
     }).catch((fallo) => {
       if (fallo.name !== 'AbortError') setError(fallo.message)
     })
@@ -262,15 +282,31 @@ export default function CargaNoLectiva({ convocatoria, onConsultar, onGuardar, o
     setMensaje('')
   }
 
+  function cambiarAsignacion(id) {
+    const marcado = sinAsignacion.includes(id)
+    const hayDatos = [valores, guardado.valores].some((datos) =>
+      datos[id].some((fila) => Object.values(fila).some((valor) => valor?.trim()))
+      || (id === 'GESTION' && datos.thga && Number(datos.thga) !== 0),
+    )
+    if (!marcado && hayDatos && !window.confirm('Este apartado contiene datos. Al guardar la carga, se sustituirán por la declaración sin actividades asignadas. ¿Continuar?')) return
+    setSinAsignacion((actual) => marcado ? actual.filter((apartado) => apartado !== id) : [...actual, id])
+    setError('')
+    setMensaje('')
+  }
+
   async function guardar(evento) {
     evento.preventDefault()
     setGuardando(true)
     setError('')
     setMensaje('')
     try {
-      const resultado = await onGuardar(ruta, 'PUT', { version: guardado.version, valores })
+      const declaracion = { ...valores, sin_asignacion: sinAsignacion }
+      for (const id of sinAsignacion) declaracion[id] = []
+      if (sinAsignacion.includes('GESTION')) declaracion.thga = '0'
+      const resultado = await onGuardar(ruta, 'PUT', { version: guardado.version, valores: declaracion })
       setGuardado(resultado)
       setValores(resultado.valores)
+      setSinAsignacion(resultado.valores.sin_asignacion ?? [])
       setMensaje('Carga no lectiva guardada en el borrador.')
     } catch (fallo) {
       setError(fallo.message)
@@ -284,14 +320,15 @@ export default function CargaNoLectiva({ convocatoria, onConsultar, onGuardar, o
     {error && <button type="button" onClick={() => { setError(''); setIntento((n) => n + 1) }}>Reintentar carga</button>}
   </div>
 
-  const horasInvestigacion = valores.INVESTIGACION.map(({ horas }) => horas)
-  const horasCerseu = valores.EXTENSION.map(({ horas }) => horas)
+  const horasInvestigacion = sinAsignacion.includes('INVESTIGACION') ? ['0'] : valores.INVESTIGACION.map(({ horas }) => horas)
+  const horasCerseu = sinAsignacion.includes('EXTENSION') ? ['0'] : valores.EXTENSION.map(({ horas }) => horas)
+  const horasGestion = sinAsignacion.includes('GESTION') ? '0' : valores.thga
   const subtotales = {
     INVESTIGACION: formatearHorasInvestigacion(sumarHoras(horasInvestigacion)),
     EXTENSION: sumarHoras(horasCerseu),
-    GESTION: sumarHoras([valores.thga]),
+    GESTION: sumarHoras([horasGestion]),
   }
-  const thcnl = sumarHoras([...horasInvestigacion, ...horasCerseu, valores.thga])
+  const thcnl = sumarHoras([...horasInvestigacion, ...horasCerseu, horasGestion])
 
   return (
     <form className="carga-f03" onSubmit={guardar} aria-busy={guardando}>
@@ -300,10 +337,12 @@ export default function CargaNoLectiva({ convocatoria, onConsultar, onGuardar, o
         {guardado.apartados.map((apartado) => {
           const { id, total: totalApartado } = apartado
           const total = <TotalHoras etiqueta={totalApartado ? etiquetaTotal[totalApartado] : 'Horas CERSEU'} horas={subtotales[id]} />
+          const declarada = sinAsignacion.includes(id)
           if (id === 'GESTION') return <GestionAdministrativa key={id} apartado={apartado} filas={valores[id]}
-            abierta={abierta} total={total} horas={valores.thga} onHoras={(horas) => cambiar('thga', horas)}
+            abierta={abierta} total={total} horas={horasGestion} sinAsignacion={declarada} onAsignacion={cambiarAsignacion} onHoras={(horas) => cambiar('thga', horas)}
             onCambiar={(filas) => cambiar(id, filas)} />
-          return <ApartadoConRol key={id} apartado={apartado} valores={valores} abierta={abierta} total={total} onCambiar={cambiar} />
+          return <ApartadoConRol key={id} apartado={apartado} valores={valores} abierta={abierta} total={total}
+            sinAsignacion={declarada} onAsignacion={cambiarAsignacion} onCambiar={cambiar} />
         })}
         <div className="docente-card">
           <TotalHoras etiqueta={etiquetaTotal.thcnl} horas={thcnl} />
@@ -322,7 +361,8 @@ export default function CargaNoLectiva({ convocatoria, onConsultar, onGuardar, o
 export function ResumenCargaF03({ carga, subtitulo }) {
   const Subtitulo = subtitulo
   const { apartados, valores } = carga
-  const subtotalCerseu = sumarHoras(valores.EXTENSION.map(({ horas }) => horas))
+  const sinAsignacion = valores.sin_asignacion ?? []
+  const subtotalCerseu = sinAsignacion.includes('EXTENSION') ? '0.00' : sumarHoras(valores.EXTENSION.map(({ horas }) => horas))
   return <div className="carga-f03-resumen">
     {apartados.map(({ id, campos, condiciones = [], titulo, total }) => (
       <div key={id}>
@@ -332,7 +372,9 @@ export function ResumenCargaF03({ carga, subtitulo }) {
             <div key={clave}><dt>{texto}</dt><dd>{valores[clave] || 'Sin responder'}</dd></div>
           ))}
         </dl>}
-        {valores[id].length === 0 && <p className="revision-empty">Sin actividades registradas.</p>}
+        {valores[id].length === 0 && <p className="revision-empty">
+          {sinAsignacion.includes(id) ? 'Sin actividades asignadas.' : 'Sin actividades registradas.'}
+        </p>}
         {valores[id].map((actividad, indice) => (
           <dl key={indice} className="revision-data-grid carga-f03-item">
             {[...campos, ...condiciones.filter((campo) => !valores[campo.id])]
